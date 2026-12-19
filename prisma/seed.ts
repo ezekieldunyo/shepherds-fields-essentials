@@ -7,7 +7,7 @@
  *
  * Run: npx prisma db seed   (Prisma 7 does not run it after `migrate reset`)
  */
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaNeon } from "@prisma/adapter-neon";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -27,7 +27,7 @@ const env = z
   .parse(process.env);
 
 const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
+  adapter: new PrismaNeon({ connectionString: env.DATABASE_URL }),
 });
 
 const categories = [
