@@ -1,0 +1,228 @@
+// Data model — see docs/ARCHITECTURE.md.
+// All money fields are Int in pesewas (₵1 = 100 pesewas).
+// Prisma 7: the connection URL lives in prisma.config.ts, not here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  STAFF
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  READY_FOR_PICKUP
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethod {
+  PAYSTACK
+  CASH_ON_DELIVERY
+}
+
+enum Fulfillment {
+  PICKUP
+  DELIVERY
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum StockReason {
+  RESTOCK
+  SALE
+  CANCEL
+  CORRECTION
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(OWNER)
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  sortOrder Int       @default(0)
+  products  Product[]
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  name        String
+  slug        String           @unique
+  brand       String?
+  description String           @default("")
+  categoryId  String
+  category    Category         @relation(fields: [categoryId], references: [id])
+  gender      String? // "Men" | "Women" | "Unisex" — sneakers/perfumes
+  isNew       Boolean          @default(false)
+  onSale      Boolean          @default(false)
+  isActive    Boolean          @default(true) // hidden when false
+  images      ProductImage[]
+  variants    ProductVariant[]
+  reviews     Review[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([categoryId, isActive])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  publicId  String // Cloudinary public_id
+  alt       String  @default("")
+  sortOrder Int     @default(0)
+}
+
+model ProductVariant {
+  id         String          @id @default(cuid())
+  productId  String
+  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label      String // "100ml", "EU 42", "Black"
+  sku        String?         @unique
+  price      Int // pesewas
+  compareAt  Int? // pesewas, original price when on sale
+  stock      Int             @default(0)
+  isActive   Boolean         @default(true)
+  orderItems OrderItem[]
+  stockMoves StockMovement[]
+}
+
+model StockMovement {
+  id        String         @id @default(cuid())
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  change    Int // +restock, -sale
+  reason    StockReason
+  note      String?
+  orderId   String?
+  createdAt DateTime       @default(now())
+}
+
+model Customer {
+  id             String   @id @default(cuid())
+  name           String
+  phone          String   @unique // E.164
+  email          String?
+  marketingOptIn Boolean  @default(false)
+  orders         Order[]
+  createdAt      DateTime @default(now())
+}
+
+model DeliveryZone {
+  id       String  @id @default(cuid())
+  name     String // "Kasoa Central", "Accra"
+  fee      Int // pesewas
+  isActive Boolean @default(true)
+  orders   Order[]
+}
+
+model PromoCode {
+  id        String       @id @default(cuid())
+  code      String       @unique // stored uppercase
+  type      DiscountType
+  value     Int // percent (1-100) or pesewas
+  minSpend  Int          @default(0)
+  maxUses   Int?
+  usedCount Int          @default(0)
+  expiresAt DateTime?
+  isActive  Boolean      @default(true)
+  orders    Order[]
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  orderNumber    String        @unique // e.g. "SFE-24A7K9" — short, readable
+  customerId     String
+  customer       Customer      @relation(fields: [customerId], references: [id])
+  status         OrderStatus   @default(PENDING)
+  paymentStatus  PaymentStatus @default(UNPAID)
+  paymentMethod  PaymentMethod
+  fulfillment    Fulfillment
+  deliveryZoneId String?
+  deliveryZone   DeliveryZone? @relation(fields: [deliveryZoneId], references: [id])
+  address        String? // address or landmark
+  notes          String?
+  promoCodeId    String?
+  promoCode      PromoCode?    @relation(fields: [promoCodeId], references: [id])
+  subtotal       Int
+  discount       Int           @default(0)
+  deliveryFee    Int           @default(0)
+  total          Int
+  items          OrderItem[]
+  payments       Payment[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id           String         @id @default(cuid())
+  orderId      String
+  order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId    String
+  variant      ProductVariant @relation(fields: [variantId], references: [id])
+  productName  String // snapshot at time of order
+  variantLabel String // snapshot
+  unitPrice    Int // snapshot, pesewas
+  quantity     Int
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  orderId   String
+  order     Order         @relation(fields: [orderId], references: [id])
+  method    PaymentMethod
+  reference String        @unique // Paystack reference or "CASH-<orderNumber>"
+  amount    Int
+  status    PaymentStatus
+  channel   String? // "mobile_money", "card"
+  raw       Json? // provider payload for audit
+  createdAt DateTime      @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderId   String
+  rating    Int // 1-5
+  comment   String?
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([productId, orderId])
+}
+
+model Setting {
+  key   String @id
+  value String
+}
