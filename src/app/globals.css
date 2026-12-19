@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/*
+ * Brand colours (CLAUDE.md → Brand). Approximations from the flyer —
+ * refine against the logo when available.
+ *   bg-brand / text-brand, bg-blush, bg-cta, etc.
+ * Contrast notes (WCAG AA, NF-13):
+ *   - white on brand (#5B21B6): 8.6:1 ✓
+ *   - white on cta (#F97316): ~2.8:1 ✗ — use text-gray-900 on bg-cta,
+ *     or bg-cta-dark for white text.
+ */
+@theme {
+  --color-brand: #5b21b6;
+  --color-brand-dark: #4c1d95;
+  --color-brand-light: #ede9fe;
+  --color-blush: #fce7f3;
+  --color-cta: #f97316;
+  --color-cta-dark: #c2410c;
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-blush text-gray-900;
+}
