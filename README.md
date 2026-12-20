@@ -85,10 +85,40 @@ Add `--times 2` to send it twice at once, or `--forged` to sign it with the wron
 | ----------------------- | ------------------------------------------------------------------- |
 | `200 confirmed`         | Order paid and confirmed, stock taken                               |
 | `200 already`           | Handled before, nothing changed                                     |
+| `200 out-of-stock`      | Paid, but stock ran out, so the owner must look                     |
 | `200 flagged`           | Payment recorded, but the owner must look (`Order.attentionNote`)   |
 | `200 unknown`           | Not a payment this shop started                                     |
 | `503 not-successful`    | Paystack says this payment didn't succeed                           |
 | `401 Invalid signature` | Forged, or `PAYSTACK_SECRET_KEY` doesn't match the Paystack account |
+
+## SMS
+
+Customers get a text when a cash order is placed, when a payment is confirmed, and (from Phase 6) when the owner changes an order's status. The texts are in `src/lib/notifications.ts`. If an SMS fails, the order still goes through and the error is logged as `SMS not sent`.
+
+With `SMS_PROVIDER=console`, nothing is sent: the text is printed in the terminal running the shop.
+
+To see any text for an existing order, without changing the order:
+
+```powershell
+npm run sms:test -- SFE-XXXXXX ready
+```
+
+The events are `received`, `paid`, `on-hold` (paid but out of stock), `delivery`, `ready`, `completed` and `cancelled`. `paid` prints nothing for an order that isn't paid.
+
+### Switching on Arkesel
+
+1. Create an account at [arkesel.com](https://arkesel.com), buy SMS credit, and copy the main API key from **SMS API**.
+2. Register the sender name (for example `SHEPHERDS`, 11 characters at most) and wait for approval.
+3. Set these in `.env`, and in Vercel for the live site:
+
+   ```
+   SMS_PROVIDER=arkesel
+   SMS_API_KEY=<your key>
+   SMS_SENDER_ID=SHEPHERDS
+   ```
+
+4. Check that `NEXT_PUBLIC_SITE_URL` is the live address, because it's used in the links.
+5. Restart the shop, place a cash order with your own number, and check that the text arrives. With Arkesel on, `npm run sms:test` sends a real SMS to that order's customer, so only use it on your own orders.
 
 ## Learn More
 

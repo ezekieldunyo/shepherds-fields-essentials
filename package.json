@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "paystack:webhook": "tsx scripts/paystack-webhook.ts",
+    "sms:test": "tsx scripts/sms-test.ts",
     "photos:sync": "tsx scripts/sync-photos.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

@@ -61,6 +61,7 @@ src/
     paystack.ts                   # initialize, verify, verifyWebhookSignature
     payments.ts                   # startPayment, getPaymentProgress, confirmPayment (webhook)
     sms.ts                        # sendSms() behind a provider interface
+    notifications.ts              # orderSms() templates, notifyOrder() (never throws)
     whatsapp.ts                   # buildWhatsAppLink()
     cloudinary.ts
     validation/                   # Zod schemas
@@ -296,7 +297,7 @@ NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
-SMS_PROVIDER=arkesel        # arkesel | hubtel | console
+SMS_PROVIDER=arkesel        # arkesel | console
 SMS_API_KEY=
 SMS_SENDER_ID=SHEPHERDS     # must be registered with the provider
 SHOP_WHATSAPP_NUMBER=+233535522126

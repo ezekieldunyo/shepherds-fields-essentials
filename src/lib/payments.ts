@@ -170,7 +170,9 @@ export type ConfirmResult =
   | "confirmed"
   /** This payment was handled before; nothing changed. */
   | "already"
-  /** Recorded, but the owner has to look at the order. */
+  /** Paid, but stock ran out. The owner has to look at the order. */
+  | "out-of-stock"
+  /** Recorded, but something is wrong and the owner has to look. */
   | "flagged"
   /** Not a payment this shop started. */
   | "unknown"
@@ -279,7 +281,7 @@ async function recordPayment(
             ),
           },
         });
-        return "flagged";
+        return "out-of-stock";
       }
       await tx.order.update({
         where: { id: orderId },

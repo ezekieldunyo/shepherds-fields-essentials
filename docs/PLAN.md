@@ -89,11 +89,13 @@ _Notes: Checked on a production build at 360 px with real Paystack test payments
 
 ## Phase 5 — Notifications (C-11, A-06)
 
-- [ ] `lib/sms.ts` with a provider interface: `console` (dev) and `arkesel` (or `hubtel`) implementations
-- [ ] SMS templates: order received (cash), payment confirmed, out for delivery / ready for pickup, completed, cancelled
-- [ ] Send SMS after order creation, payment confirmation and admin status changes; failures logged, never block the order
+- [x] `lib/sms.ts` with a provider interface: `console` (dev) and `arkesel` (or `hubtel`) implementations
+- [x] SMS templates: order received (cash), payment confirmed, out for delivery / ready for pickup, completed, cancelled
+- [x] Send SMS after order creation, payment confirmation and admin status changes; failures logged, never block the order
 
 **Done when:** each order event logs (dev) or sends (staging) the right SMS text with the order number and a tracking link.
+
+_Notes: No SMS account yet, so `SMS_PROVIDER=console` prints the texts. The Arkesel provider follows their v2 docs and is unit-tested, but hasn't sent a real SMS; switch it on with README → SMS. Checked on the dev server: a cash order printed one text, and a Paystack test payment printed one even with the webhook sent twice at once. Texts are in `src/lib/notifications.ts`, each within 160 plain characters (one SMS) and without anything the customer typed. Not in the list above: a text for orders paid after stock ran out. Phase 6 must call `notifyOrder({ id }, newStatus)` inside `after()` when the owner changes a status; confirming an unpaid cash order sends nothing. The link goes to `/order/[orderNumber]`, which only opens in the browser the customer ordered with, so Phase 8 should show the tracking form there instead of "We can't show this order here". Cash checkout isn't rate-limited, so before Arkesel goes live, Phase 9 should stop people using it to send texts to strangers._
 
 ---
 
@@ -182,3 +184,4 @@ _Add a dated one-line note here whenever the build departs from this plan._
 - 2026-12-19 — Switched the app and seed from `@prisma/adapter-pg` to Neon's serverless driver (`@prisma/adapter-neon` + `@neondatabase/serverless`, WebSocket pool so interactive transactions work). `engines.node` raised to `>=22` for the global `WebSocket` the driver uses. `prisma migrate` still needs TCP 5432 (`DIRECT_URL`).
 - 2026-12-20 — Phase 3: `createOrder()` reads prices and stock just before its transaction, not inside it. With everything inside, an order took over 4 s from a laptop to Neon, close to Prisma's 5 s limit (now 15 s). The customer, order and items are still saved in one transaction.
 - 2026-12-20 — Phase 4: added `Order.attentionNote` (migration `order_attention_note`) and `src/lib/payments.ts` (start, check and confirm payments). Paystack requires an email, which we don't collect, so it gets `<order number>@example.com`, and Paystack's own email receipts reach nobody.
+- 2026-12-20 — Phase 5: SMS uses Arkesel only (no Hubtel). Added `npm run sms:test` to print or send any order text.

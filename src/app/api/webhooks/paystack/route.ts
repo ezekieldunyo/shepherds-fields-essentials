@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { z } from "zod";
+import { notifyOrder } from "@/lib/notifications";
 import { confirmPayment } from "@/lib/payments";
 import { verifyWebhookSignature } from "@/lib/paystack";
 
@@ -37,6 +39,12 @@ export async function POST(request: Request) {
   const { reference } = event.data.data;
   try {
     const result = await confirmPayment(reference);
+    // Only the first webhook for a payment gets these answers, so the customer
+    // gets one SMS however often Paystack repeats it.
+    if (result === "confirmed" || result === "out-of-stock") {
+      const event = result === "confirmed" ? "CONFIRMED" : "PAID_ON_HOLD";
+      after(() => notifyOrder({ payments: { some: { reference } } }, event));
+    }
     if (result !== "confirmed" && result !== "already") {
       console.warn(`Paystack payment ${reference}: ${result}`);
     }

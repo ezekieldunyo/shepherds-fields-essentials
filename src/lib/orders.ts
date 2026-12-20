@@ -18,7 +18,8 @@ export function newOrderNumber(): string {
 }
 
 export type CreateOrderResult =
-  | { ok: true; orderNumber: string }
+  /** `isNew` is false when this checkout had already made the order. */
+  | { ok: true; orderNumber: string; isNew: boolean }
   /** Something changed since the customer last saw the total. */
   | { ok: false; reason: "cart" | "zone" | "promo"; quote: Quote };
 
@@ -59,7 +60,7 @@ async function tryCreateOrder(input: OrderInput): Promise<CreateOrderResult> {
     }),
     loadQuote(db, input),
   ]);
-  if (existing) return { ok: true, orderNumber: existing.orderNumber };
+  if (existing) return { ok: true, ...existing, isNew: false };
 
   if (!quote.canCheckout) return { ok: false, reason: "cart", quote };
   const { deliveryFee } = quote;
@@ -117,7 +118,7 @@ async function tryCreateOrder(input: OrderInput): Promise<CreateOrderResult> {
     maxWait: 10_000,
     timeout: 15_000,
   });
-  return { ok: true, orderNumber: order.orderNumber };
+  return { ok: true, ...order, isNew: true };
 }
 
 /** An order, only when the phone number (E.164) is the one it was made with. */
