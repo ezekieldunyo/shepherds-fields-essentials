@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isGhanaPhone, normalizeGhanaPhone } from "@/lib/phone";
+import {
+  formatGhanaPhone,
+  isGhanaPhone,
+  normalizeGhanaPhone,
+} from "@/lib/phone";
 
 describe("normalizeGhanaPhone", () => {
   it.each([
@@ -39,5 +43,13 @@ describe("isGhanaPhone", () => {
   it("accepts local input and rejects junk", () => {
     expect(isGhanaPhone("024 014 6205")).toBe(true);
     expect(isGhanaPhone("12345")).toBe(false);
+  });
+});
+
+describe("formatGhanaPhone", () => {
+  it("writes the number the local way, and reads back the same", () => {
+    const text = formatGhanaPhone("+233240146205");
+    expect(text).toBe("024\u00a0014\u00a06205");
+    expect(normalizeGhanaPhone(text)).toBe("+233240146205");
   });
 });

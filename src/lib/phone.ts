@@ -30,3 +30,11 @@ export function normalizeGhanaPhone(input: string): string | null {
 export function isGhanaPhone(input: string): boolean {
   return normalizeGhanaPhone(input) !== null;
 }
+
+/**
+ * "+233240146205" → "024 014 6205", the way people write it locally. Uses
+ * non-breaking spaces so the number stays on one line.
+ */
+export function formatGhanaPhone(e164: string): string {
+  return e164.replace(/^\+233(\d{2})(\d{3})(\d{4})$/, "0$1\u00a0$2\u00a0$3");
+}

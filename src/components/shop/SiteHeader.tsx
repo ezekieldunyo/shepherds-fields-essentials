@@ -1,13 +1,9 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
-import { CartIcon, SearchIcon } from "./icons";
+import { CartLink } from "./CartLink";
+import { SearchIcon } from "./icons";
 
-type Props = {
-  /** Number of items in the cart. Wired to the client cart store in Phase 3. */
-  cartCount?: number;
-};
-
-export function SiteHeader({ cartCount = 0 }: Props) {
+export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-brand text-white shadow-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3">
@@ -29,19 +25,7 @@ export function SiteHeader({ cartCount = 0 }: Props) {
           <SearchIcon className="size-6" />
         </Link>
 
-        <Link
-          href="/cart"
-          aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
-          className="relative flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
-        >
-          <CartIcon className="size-6" />
-          <span
-            aria-hidden
-            className="absolute top-0.5 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-cta px-1 text-xs leading-5 font-semibold text-gray-900"
-          >
-            {cartCount}
-          </span>
-        </Link>
+        <CartLink />
       </div>
     </header>
   );

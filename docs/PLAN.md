@@ -56,16 +56,18 @@ _Notes: Added a size filter for sneakers (C-03; not in the task list above). Lis
 
 ## Phase 3 — Cart and checkout, cash orders (C-06, C-07, C-08, C-10, NF-07)
 
-- [ ] Client cart store persisted to `localStorage` (lines: `variantId`, `quantity` only)
-- [ ] Cart page: lines with current server prices, quantity stepper, remove, subtotal; warn if an item went out of stock
-- [ ] `lib/pricing.ts` (server): validate lines, compute subtotal, promo discount, delivery fee, total + unit tests (including promo min spend, expiry, usage limit, fixed > subtotal)
-- [ ] Checkout form (Zod): name, phone, pickup/delivery, zone, address/landmark, notes, promo code, marketing opt-in checkbox (unticked)
-- [ ] Order summary recalculated on the server as the customer changes zone or promo
-- [ ] `lib/orders.ts createOrder()` — customer upsert by phone, order + item snapshots, readable `orderNumber`, one transaction
-- [ ] Payment choice: "Pay on delivery/pickup" works end to end in this phase (Paystack added in Phase 4)
-- [ ] Confirmation page `/order/[orderNumber]` showing items, totals, status and what happens next
+- [x] Client cart store persisted to `localStorage` (lines: `variantId`, `quantity` only)
+- [x] Cart page: lines with current server prices, quantity stepper, remove, subtotal; warn if an item went out of stock
+- [x] `lib/pricing.ts` (server): validate lines, compute subtotal, promo discount, delivery fee, total + unit tests (including promo min spend, expiry, usage limit, fixed > subtotal)
+- [x] Checkout form (Zod): name, phone, pickup/delivery, zone, address/landmark, notes, promo code, marketing opt-in checkbox (unticked)
+- [x] Order summary recalculated on the server as the customer changes zone or promo
+- [x] `lib/orders.ts createOrder()` — customer upsert by phone, order + item snapshots, readable `orderNumber`, one transaction
+- [x] Payment choice: "Pay on delivery/pickup" works end to end in this phase (Paystack added in Phase 4)
+- [x] Confirmation page `/order/[orderNumber]` showing items, totals, status and what happens next
 
 **Done when:** a guest can place a cash order; tampering with prices in the request has no effect; pricing tests pass.
+
+_Notes: Checked on a production build at 360 px against the Neon dev database: a request with fake prices was saved at the real total, and the same request sent twice at once made one order. The browser makes a random checkout id that becomes `Order.id`, so retries can't duplicate an order (no schema change). The order page needs the matching phone number, kept in an `httpOnly` cookie set at checkout (`src/lib/order-access.ts`); Phase 8's tracking form should set the same cookie. Stock and `PromoCode.usedCount` don't change when a cash order is placed: both happen on confirmation (Phases 6 and 7). Until Phase 7, promo codes can only be added with `npx prisma studio`._
 
 ---
 
@@ -174,3 +176,4 @@ _Add a dated one-line note here whenever the build departs from this plan._
 - 2026-12-19 — Phase 1: first migration generated offline with `prisma migrate diff` because no database was reachable at the time; applied to the Neon dev database the same day.
 - 2026-12-19 — Phase 6: added an admin Account page (change name/email/password, current password required) and an `admin:create` npm script for adding admins without the seed (owner request).
 - 2026-12-19 — Switched the app and seed from `@prisma/adapter-pg` to Neon's serverless driver (`@prisma/adapter-neon` + `@neondatabase/serverless`, WebSocket pool so interactive transactions work). `engines.node` raised to `>=22` for the global `WebSocket` the driver uses. `prisma migrate` still needs TCP 5432 (`DIRECT_URL`).
+- 2026-12-20 — Phase 3: `createOrder()` reads prices and stock just before its transaction, not inside it. With everything inside, an order took over 4 s from a laptop to Neon, close to Prisma's 5 s limit (now 15 s). The customer, order and items are still saved in one transaction.

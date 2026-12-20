@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { ctaButton } from "@/components/ui/styles";
+import { ctaButton, outlineButton } from "@/components/ui/styles";
+import { cart } from "@/lib/cart-store";
 import type { ProductVariantData } from "@/lib/catalog";
 import { formatGHS } from "@/lib/money";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
-import { WhatsAppIcon } from "./icons";
+import { CartIcon, WhatsAppIcon } from "./icons";
 
 type Props = {
   productName: string;
@@ -22,7 +24,7 @@ function StockBadge({ variant }: { variant: ProductVariantData }) {
   return <Badge tone="green">In stock</Badge>;
 }
 
-/** Price, stock and WhatsApp link for the chosen variant (C-04, C-05, C-13). */
+/** Price, stock, cart and WhatsApp buttons for the chosen variant (C-04 to C-06, C-13). */
 export function VariantPicker({
   productName,
   productUrl,
@@ -34,6 +36,9 @@ export function VariantPicker({
   );
   // The page can refresh with a different list, so look the variant up again.
   const selected = variants.find((v) => v.id === selectedId) ?? variants[0];
+
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const soldOut = selected.status === "out";
 
   return (
     <div className="space-y-5">
@@ -80,19 +85,47 @@ export function VariantPicker({
         </div>
       </fieldset>
 
-      <a
-        href={buildWhatsAppLink(whatsappNumber, {
-          name: productName,
-          variant: selected.label,
-          url: productUrl,
-        })}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`${ctaButton} w-full sm:w-auto`}
-      >
-        <WhatsAppIcon className="size-5" />
-        Ask on WhatsApp
-      </a>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <button
+          type="button"
+          disabled={soldOut}
+          onClick={() => {
+            cart.add(selected.id);
+            setAddedId(selected.id);
+          }}
+          className={`${ctaButton} w-full sm:w-auto`}
+        >
+          <CartIcon className="size-5" />
+          {soldOut ? "Out of stock" : "Add to cart"}
+        </button>
+        <a
+          href={buildWhatsAppLink(whatsappNumber, {
+            name: productName,
+            variant: selected.label,
+            url: productUrl,
+          })}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${outlineButton} w-full sm:w-auto`}
+        >
+          <WhatsAppIcon className="size-5" />
+          Ask on WhatsApp
+        </a>
+      </div>
+
+      <div role="status">
+        {addedId === selected.id && (
+          <p className="flex flex-wrap items-center gap-x-3 rounded-lg bg-green-100 px-4 text-sm font-medium text-green-900">
+            Added to your cart.
+            <Link
+              href="/cart"
+              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >
+              View cart
+            </Link>
+          </p>
+        )}
+      </div>
     </div>
   );
 }

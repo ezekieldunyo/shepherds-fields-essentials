@@ -148,6 +148,18 @@ export async function searchProducts(query: string) {
   });
 }
 
+/** Areas we deliver to, cheapest first (C-08). */
+export async function getDeliveryZones() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return db.deliveryZone.findMany({
+    where: { isActive: true },
+    select: { id: true, name: true, fee: true },
+    orderBy: [{ fee: "asc" }, { name: "asc" }],
+  });
+}
+
 async function getLowStockThreshold(): Promise<number> {
   const row = await db.setting.findUnique({
     where: { key: SETTING_KEYS.lowStockThreshold },
