@@ -73,15 +73,17 @@ _Notes: Checked on a production build at 360 px against the Neon dev database: a
 
 ## Phase 4 — Paystack payments (C-09, NF-05, NF-07)
 
-- [ ] `lib/paystack.ts`: `initializeTransaction`, `verifyTransaction`, `verifyWebhookSignature` + unit test for the signature check
-- [ ] Checkout "Pay now (MoMo / card)" → create order → initialize → redirect to Paystack
-- [ ] Callback page: "Confirming your payment…", polls order status, then shows confirmation or a retry option
-- [ ] `POST /api/webhooks/paystack`: raw body, signature check, verify call, amount/currency check, idempotent `Payment` creation, mark paid + confirmed, decrement stock in a transaction
-- [ ] Handle stock shortfall after payment (flag order, don't drop it)
-- [ ] "Retry payment" for unpaid Paystack orders
-- [ ] Document local webhook testing (e.g. a tunnel) in `README.md`
+- [x] `lib/paystack.ts`: `initializeTransaction`, `verifyTransaction`, `verifyWebhookSignature` + unit test for the signature check
+- [x] Checkout "Pay now (MoMo / card)" → create order → initialize → redirect to Paystack
+- [x] Callback page: "Confirming your payment…", polls order status, then shows confirmation or a retry option
+- [x] `POST /api/webhooks/paystack`: raw body, signature check, verify call, amount/currency check, idempotent `Payment` creation, mark paid + confirmed, decrement stock in a transaction
+- [x] Handle stock shortfall after payment (flag order, don't drop it)
+- [x] "Retry payment" for unpaid Paystack orders
+- [x] Document local webhook testing (e.g. a tunnel) in `README.md`
 
 **Done when:** in Paystack test mode a MoMo test payment and a card test payment both mark the order paid exactly once, even if the webhook is sent twice; a forged webhook is rejected.
+
+_Notes: Checked on a production build at 360 px with real Paystack test payments (MoMo and card), with webhooks sent by `npm run paystack:webhook` (signed with the test key) rather than through a tunnel. Five webhooks at once made one payment and one stock change. Each try at paying is a `Payment` row saved as `UNPAID` before the redirect, so a retry asks Paystack about earlier tries first and won't charge twice. Only safe fields from Paystack are stored, never card or MoMo details. New column `Order.attentionNote`: the owner's note when stock ran out, the customer paid twice, the order was cancelled or the amount is wrong. On a stock shortfall the order stays `PENDING` + `PAID` with no stock taken, so `PENDING` always means "stock not taken"; Phase 6 should show flagged orders and use `takeStock()` when confirming. Phase 7's `usedCount` must also count orders confirmed in `src/lib/payments.ts`._
 
 ---
 
@@ -177,3 +179,4 @@ _Add a dated one-line note here whenever the build departs from this plan._
 - 2026-12-19 — Phase 6: added an admin Account page (change name/email/password, current password required) and an `admin:create` npm script for adding admins without the seed (owner request).
 - 2026-12-19 — Switched the app and seed from `@prisma/adapter-pg` to Neon's serverless driver (`@prisma/adapter-neon` + `@neondatabase/serverless`, WebSocket pool so interactive transactions work). `engines.node` raised to `>=22` for the global `WebSocket` the driver uses. `prisma migrate` still needs TCP 5432 (`DIRECT_URL`).
 - 2026-12-20 — Phase 3: `createOrder()` reads prices and stock just before its transaction, not inside it. With everything inside, an order took over 4 s from a laptop to Neon, close to Prisma's 5 s limit (now 15 s). The customer, order and items are still saved in one transaction.
+- 2026-12-20 — Phase 4: added `Order.attentionNote` (migration `order_attention_note`) and `src/lib/payments.ts` (start, check and confirm payments). Paystack requires an email, which we don't collect, so it gets `<order number>@example.com`, and Paystack's own email receipts reach nobody.

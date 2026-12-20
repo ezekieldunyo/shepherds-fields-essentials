@@ -26,6 +26,7 @@ src/
       cart/page.tsx
       checkout/page.tsx
       order/[orderNumber]/page.tsx  # confirmation + status (requires phone match)
+      order/[orderNumber]/confirm/page.tsx  # back from Paystack: waits for the webhook
       track/page.tsx              # order number + phone lookup form
       layout.tsx
     admin/
@@ -58,6 +59,7 @@ src/
     orders.ts                     # createOrder, confirmOrder, cancelOrder (transactions)
     stock.ts                      # reserve/decrement/restock helpers
     paystack.ts                   # initialize, verify, verifyWebhookSignature
+    payments.ts                   # startPayment, getPaymentProgress, confirmPayment (webhook)
     sms.ts                        # sendSms() behind a provider interface
     whatsapp.ts                   # buildWhatsAppLink()
     cloudinary.ts
@@ -196,6 +198,7 @@ model Order {
   deliveryZone   DeliveryZone? @relation(fields: [deliveryZoneId], references: [id])
   address        String?       // address or landmark
   notes          String?
+  attentionNote  String?       // for the owner only: why this order needs a look
   promoCodeId    String?
   promoCode      PromoCode?    @relation(fields: [promoCodeId], references: [id])
   subtotal       Int
@@ -266,7 +269,7 @@ model Setting {
 
 1. `POST /api/webhooks/paystack` reads the raw body, verifies `x-paystack-signature` = HMAC-SHA512(rawBody, PAYSTACK_SECRET_KEY). Reject otherwise.
 2. On `charge.success`: call `transaction/verify/:reference`, check amount and currency match the order total.
-3. In one transaction: if a `Payment` with that reference already exists → return 200 (idempotent). Else create `Payment(PAID)`, set order `paymentStatus=PAID`, `status=CONFIRMED`, decrement stock with `StockMovement(SALE)`.
+3. In one transaction: lock the order; if the `Payment` with that reference is already `PAID` → return 200 (idempotent). Else set it to `PAID` (it was saved as `UNPAID` when the customer went to Paystack), set order `paymentStatus=PAID`, `status=CONFIRMED`, decrement stock with `StockMovement(SALE)`.
 4. If stock ran out between checkout and payment, still record the payment, flag the order for the owner (note + dashboard alert) — don't silently drop it.
 5. Send confirmation SMS (outside the DB transaction; failures logged, not fatal).
 

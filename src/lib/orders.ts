@@ -32,7 +32,8 @@ const isUniqueClash = (error: unknown) =>
  * `checkoutId` becomes the order's id, so a double tap or a retry on a bad
  * connection returns the first order instead of making a second.
  *
- * Stock isn't taken yet: that happens when the owner confirms a cash order.
+ * Stock isn't taken yet: that happens when the payment is confirmed, or when
+ * the owner confirms a cash order.
  */
 export async function createOrder(
   input: OrderInput,
@@ -127,6 +128,7 @@ export async function getOrderForPhone(orderNumber: string, phone: string) {
       orderNumber: true,
       status: true,
       paymentStatus: true,
+      paymentMethod: true,
       fulfillment: true,
       address: true,
       notes: true,

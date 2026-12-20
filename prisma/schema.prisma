@@ -170,6 +170,7 @@ model Order {
   deliveryZone   DeliveryZone? @relation(fields: [deliveryZoneId], references: [id])
   address        String? // address or landmark
   notes          String?
+  attentionNote  String? // for the owner only: why this order needs a look
   promoCodeId    String?
   promoCode      PromoCode?    @relation(fields: [promoCodeId], references: [id])
   subtotal       Int

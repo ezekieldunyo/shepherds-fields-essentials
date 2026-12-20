@@ -39,6 +39,57 @@ The shop shows the new photos within about a minute (reload twice if needed). Ru
 
 Set `NEXT_PUBLIC_SITE_URL` before deploying: WhatsApp links, the sitemap and share previews use it.
 
+## Testing Paystack payments
+
+Use Paystack **test** keys in `.env` (`sk_test_…`, `pk_test_…`). No real money moves.
+
+An order is only marked paid when Paystack calls our webhook, `POST /api/webhooks/paystack`, and Paystack can't reach `localhost`. There are two ways to test.
+
+### With a tunnel (the real thing)
+
+A tunnel gives your laptop a temporary public address.
+
+1. Install Cloudflare's tunnel tool once, then open a new terminal:
+
+   ```powershell
+   winget install Cloudflare.cloudflared
+   ```
+
+2. Start the shop with `npm run dev`. Make sure it's on port 3000 and that `NEXT_PUBLIC_SITE_URL` is `http://localhost:3000`.
+
+3. In a second terminal, start the tunnel. No account is needed:
+
+   ```powershell
+   cloudflared tunnel --url http://localhost:3000
+   ```
+
+   It prints an address like `https://some-words.trycloudflare.com`.
+
+4. In the Paystack dashboard, switch to **Test Mode**, open **Settings → API Keys & Webhooks**, set **Test Webhook URL** to that address plus `/api/webhooks/paystack`, and save.
+
+5. Order something at `http://localhost:3000` and choose **Pay now**. Paystack's test page fills in a test MoMo number (055 123 4987) and has a "Success" test card.
+
+The address changes every time the tunnel starts, so repeat step 4 each time. While it runs, anyone with the address can open your local shop, so stop it (Ctrl+C) when you finish.
+
+### Without a tunnel
+
+Pay on Paystack's test page as above. Back in the shop, copy the `reference` from the address bar while it says "Confirming your payment…" (or find it in the Paystack dashboard), then send the webhook yourself:
+
+```powershell
+npm run paystack:webhook -- SFE-XXXXXX-xxxxxxxxxx
+```
+
+Add `--times 2` to send it twice at once, or `--forged` to sign it with the wrong key. The server still asks Paystack to verify the payment, so this can't mark an unpaid order as paid.
+
+| Answer                  | Meaning                                                             |
+| ----------------------- | ------------------------------------------------------------------- |
+| `200 confirmed`         | Order paid and confirmed, stock taken                               |
+| `200 already`           | Handled before, nothing changed                                     |
+| `200 flagged`           | Payment recorded, but the owner must look (`Order.attentionNote`)   |
+| `200 unknown`           | Not a payment this shop started                                     |
+| `503 not-successful`    | Paystack says this payment didn't succeed                           |
+| `401 Invalid signature` | Forged, or `PAYSTACK_SECRET_KEY` doesn't match the Paystack account |
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

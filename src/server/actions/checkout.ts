@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { rememberCustomerPhone } from "@/lib/order-access";
 import { createOrder } from "@/lib/orders";
+import { startPayment } from "@/lib/payments";
 import { loadQuote, type Quote, type QuoteInput } from "@/lib/pricing";
 import {
   fieldErrors,
@@ -19,7 +20,8 @@ export async function getQuote(input: QuoteInput): Promise<Quote> {
 }
 
 export type PlaceOrderResult =
-  | { ok: true; orderNumber: string }
+  /** `payUrl` is the Paystack page, when the customer is paying now. */
+  | { ok: true; orderNumber: string; payUrl?: string }
   | { ok: false; message: string; errors: FieldErrors; cartChanged?: boolean };
 
 export async function placeOrder(
@@ -36,7 +38,19 @@ export async function placeOrder(
 
   const result = await createOrder(parsed.data);
   if (result.ok) {
-    await rememberCustomerPhone(parsed.data.phone);
+    const { phone, paymentMethod } = parsed.data;
+    await rememberCustomerPhone(phone);
+    if (paymentMethod !== "PAYSTACK") return result;
+    try {
+      const payment = await startPayment(result.orderNumber, phone);
+      if (payment.ok) return { ...result, payUrl: payment.url };
+    } catch (error) {
+      console.error(
+        `Could not start a payment for ${result.orderNumber}`,
+        error,
+      );
+    }
+    // The order is saved, and its page has a "Pay now" button.
     return result;
   }
 

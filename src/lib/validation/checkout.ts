@@ -57,8 +57,10 @@ export const orderSchema = z
     address: optionalText(300, "Use 300 letters or fewer."),
     notes: optionalText(500, "Use 500 letters or fewer."),
     marketingOptIn: z.boolean(),
-    // "PAYSTACK" joins this list in Phase 4.
-    paymentMethod: z.enum(["CASH_ON_DELIVERY"]),
+    paymentMethod: z.enum(
+      ["PAYSTACK", "CASH_ON_DELIVERY"],
+      "Choose how to pay.",
+    ),
   })
   .refine((order) => order.fulfillment !== "DELIVERY" || order.zoneId, {
     path: ["zoneId"],

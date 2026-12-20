@@ -65,7 +65,12 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [cartChanged, setCartChanged] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [placedOrder, setPlacedOrder] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] =
+    useState<OrderFormInput["paymentMethod"]>("PAYSTACK");
+  const [placedOrder, setPlacedOrder] = useState<{
+    orderNumber: string;
+    payUrl?: string;
+  } | null>(null);
   // Reused while the same order is being retried, so it's only saved once.
   const lastTry = useRef<{ details: string; checkoutId: string } | null>(null);
 
@@ -78,10 +83,21 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
     // Also seen for a moment on the way to the order page, or after "Back".
     return placedOrder ? (
       <EmptyState
-        title="Your order is placed"
-        message={`Your order number is ${placedOrder}.`}
+        title={
+          placedOrder.payUrl
+            ? "Opening the payment page…"
+            : "Your order is placed"
+        }
+        message={
+          placedOrder.payUrl
+            ? `Your order ${placedOrder.orderNumber} is saved. If the payment page doesn't open, you can pay from your order.`
+            : `Your order number is ${placedOrder.orderNumber}.`
+        }
       >
-        <Link href={`/order/${placedOrder}`} className={brandButton}>
+        <Link
+          href={`/order/${placedOrder.orderNumber}`}
+          className={brandButton}
+        >
           See your order
         </Link>
       </EmptyState>
@@ -91,6 +107,7 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
   }
 
   const isDelivery = fulfillment === "DELIVERY";
+  const isCash = paymentMethod === "CASH_ON_DELIVERY";
   const promoError =
     errors.promoCode ??
     (isCurrent ? (quote?.promoError ?? undefined) : undefined);
@@ -119,7 +136,7 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
       notes: text("notes"),
       promoCode: promoInput,
       marketingOptIn: data.has("marketingOptIn"),
-      paymentMethod: "CASH_ON_DELIVERY",
+      paymentMethod,
     };
 
     const details = JSON.stringify(order);
@@ -141,9 +158,10 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
         lastTry.current = null;
         setPromoInput("");
         setPromoCode("");
-        setPlacedOrder(result.orderNumber);
+        setPlacedOrder(result);
         cart.clear();
-        router.replace(`/order/${result.orderNumber}`);
+        if (result.payUrl) window.location.assign(result.payUrl);
+        else router.replace(`/order/${result.orderNumber}`);
         return;
       }
       setMessage(result.message);
@@ -207,7 +225,7 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
           />
           <ErrorText id="phone-error" message={errors.phone} />
           <p className="mt-1 text-sm text-gray-700">
-            We&apos;ll call or WhatsApp this number to confirm your order.
+            We&apos;ll call or WhatsApp this number about your order.
           </p>
         </div>
       </section>
@@ -327,24 +345,43 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
         <h2 id="payment" className={cardTitle}>
           Payment
         </h2>
-        {/* "Pay now (MoMo / card)" joins this in Phase 4. */}
-        <label className={choice}>
-          <input
-            type="radio"
-            name="paymentMethod"
-            value="CASH_ON_DELIVERY"
-            defaultChecked
-            className={radio}
-          />
-          <span>
-            <span className="font-medium">
-              {isDelivery ? "Pay on delivery" : "Pay at pickup"}
+        <div role="radiogroup" aria-labelledby="payment" className="space-y-2">
+          <label className={choice}>
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="PAYSTACK"
+              checked={!isCash}
+              onChange={() => setPaymentMethod("PAYSTACK")}
+              className={radio}
+            />
+            <span>
+              <span className="font-medium">Pay now (MoMo / card)</span>
+              <span className="block text-sm text-gray-700">
+                MTN, Telecel or AirtelTigo Money, or a bank card. You&apos;ll
+                pay on Paystack&apos;s secure page.
+              </span>
             </span>
-            <span className="block text-sm text-gray-700">
-              Pay when you get your items. Nothing to pay now.
+          </label>
+          <label className={choice}>
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="CASH_ON_DELIVERY"
+              checked={isCash}
+              onChange={() => setPaymentMethod("CASH_ON_DELIVERY")}
+              className={radio}
+            />
+            <span>
+              <span className="font-medium">
+                {isDelivery ? "Pay on delivery" : "Pay at pickup"}
+              </span>
+              <span className="block text-sm text-gray-700">
+                Pay when you get your items. Nothing to pay now.
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        </div>
       </section>
 
       <section aria-labelledby="summary" className={card}>
@@ -460,7 +497,9 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
         {sending
           ? "Placing your order…"
           : isCurrent || failed
-            ? "Place order"
+            ? isCash
+              ? "Place order"
+              : "Continue to payment"
             : "Checking prices…"}
       </button>
     </form>

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { WhatsAppIcon } from "@/components/shop/icons";
+import { PayButton } from "@/components/shop/PayButton";
 import { OrderTotals } from "@/components/shop/OrderTotals";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -30,9 +32,21 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Africa/Accra",
 });
 
+/** Chose "Pay now" but hasn't paid yet. */
+const needsPayment = (order: Order) =>
+  order.paymentMethod === "PAYSTACK" &&
+  order.status === "PENDING" &&
+  order.paymentStatus === "UNPAID";
+
 /** What happens next, in plain steps. */
 function nextSteps(order: Order, phone: string): string[] {
   const isPickup = order.fulfillment === "PICKUP";
+  if (needsPayment(order)) {
+    return [
+      `Pay ${formatGHS(order.total)} with Mobile Money or card.`,
+      "We'll start on your order as soon as your payment is confirmed.",
+    ];
+  }
   const pay =
     order.paymentStatus === "PAID"
       ? []
@@ -67,6 +81,7 @@ function nextSteps(order: Order, phone: string): string[] {
 function paymentText(order: Order): string {
   if (order.paymentStatus === "PAID") return "Paid";
   if (order.paymentStatus === "REFUNDED") return "Refunded";
+  if (order.paymentMethod === "PAYSTACK") return "Not paid yet";
   return order.fulfillment === "PICKUP" ? "Pay at pickup" : "Pay on delivery";
 }
 
@@ -78,6 +93,7 @@ function statusTone(status: Order["status"]) {
 async function OrderDetails({ params }: Props) {
   const orderNumber = (await params).orderNumber.toUpperCase();
   const phone = await getCustomerPhone();
+  await connection(); // Never prefetch or cache: the payment status changes.
   const order = phone ? await getOrderForPhone(orderNumber, phone) : null;
 
   // The same answer whether the order doesn't exist or isn't this customer's.
@@ -105,15 +121,20 @@ async function OrderDetails({ params }: Props) {
   }
 
   const isPickup = order.fulfillment === "PICKUP";
+  const unpaid = needsPayment(order);
   const question = `Hello, I have a question about my order ${order.orderNumber}.`;
 
   return (
     <div className="space-y-4">
       <section className={card}>
         <h1 className="text-2xl font-bold text-brand">
-          {order.status === "PENDING"
-            ? "Thank you! We've got your order."
-            : "Your order"}
+          {unpaid
+            ? "Your order is saved. Please pay to finish."
+            : order.status === "PENDING"
+              ? "Thank you! We've got your order."
+              : order.status === "CONFIRMED" && order.paymentStatus === "PAID"
+                ? "Thank you! Your order is confirmed."
+                : "Your order"}
         </h1>
         <dl className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
           <dt className="text-sm text-gray-700">Order number</dt>
@@ -129,6 +150,13 @@ async function OrderDetails({ params }: Props) {
           <dt className="text-sm text-gray-700">Payment</dt>
           <dd>{paymentText(order)}</dd>
         </dl>
+        {unpaid && (
+          <div className="mt-4">
+            <PayButton orderNumber={order.orderNumber}>
+              Pay {formatGHS(order.total)} now
+            </PayButton>
+          </div>
+        )}
       </section>
 
       <section className={card}>
