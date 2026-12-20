@@ -31,3 +31,15 @@ export function telHref(e164: string): string {
 export function whatsappChatHref(e164: string): string {
   return `https://wa.me/${e164.replace(/\D/g, "")}`;
 }
+
+/**
+ * Public site origin without a trailing slash, for absolute URLs (canonical
+ * links, sitemap, WhatsApp messages). Set NEXT_PUBLIC_SITE_URL in production.
+ */
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
+
+export function absoluteUrl(path: string): string {
+  return `${siteUrl}${path}`;
+}

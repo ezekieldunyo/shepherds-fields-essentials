@@ -1,0 +1,240 @@
+/**
+ * Public catalogue reads. Server-only.
+ *
+ * Results are cached and refreshed about once a minute, so prices and stock
+ * on a page can be slightly old. Checkout always re-reads them (Phase 3).
+ * Admin changes (Phase 6) should call `updateTag(CATALOG_TAG)` to show at once.
+ *
+ * Hidden products (isActive: false) and products with no active variant are
+ * never returned.
+ */
+import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
+import type { Prisma } from "@/generated/prisma/client";
+import { cloudinaryOgImage, cloudinarySrc } from "./cloudinary";
+import { db } from "./db";
+import { compareVariants, salePriceWas, type ProductCardData } from "./listing";
+import { SETTING_KEYS } from "./settings";
+import {
+  DEFAULT_LOW_STOCK_THRESHOLD,
+  stockStatus,
+  type StockStatus,
+} from "./stock";
+
+export const CATALOG_TAG = "catalog";
+
+const visible = {
+  isActive: true,
+  variants: { some: { isActive: true } },
+} satisfies Prisma.ProductWhereInput;
+
+const newestFirst = [
+  { createdAt: "desc" },
+  { id: "desc" },
+] satisfies Prisma.ProductOrderByWithRelationInput[];
+
+const cardSelect = {
+  slug: true,
+  name: true,
+  brand: true,
+  gender: true,
+  isNew: true,
+  onSale: true,
+  category: { select: { slug: true } },
+  images: {
+    select: { publicId: true, alt: true },
+    orderBy: { sortOrder: "asc" },
+    take: 1,
+  },
+  variants: {
+    select: { label: true, price: true, compareAt: true, stock: true },
+    where: { isActive: true },
+  },
+} satisfies Prisma.ProductSelect;
+
+type CardRow = Prisma.ProductGetPayload<{ select: typeof cardSelect }>;
+
+function toImage(image: { publicId: string; alt: string }, name: string) {
+  const src = cloudinarySrc(image.publicId);
+  return src ? { src, alt: image.alt || name } : null;
+}
+
+function toCard(row: CardRow): ProductCardData {
+  return {
+    slug: row.slug,
+    name: row.name,
+    brand: row.brand,
+    gender: row.gender,
+    categorySlug: row.category.slug,
+    isNew: row.isNew,
+    onSale: row.onSale,
+    image: row.images[0] ? toImage(row.images[0], row.name) : null,
+    variants: row.variants.sort(compareVariants).map((v) => ({
+      label: v.label,
+      price: v.price,
+      compareAt: v.compareAt,
+      inStock: v.stock > 0,
+    })),
+  };
+}
+
+async function findCards(
+  where: Prisma.ProductWhereInput,
+  take?: number,
+): Promise<ProductCardData[]> {
+  const rows = await db.product.findMany({
+    where: { AND: [visible, where] },
+    select: cardSelect,
+    orderBy: newestFirst,
+    take,
+  });
+  return rows.map(toCard);
+}
+
+export async function getCategories() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return db.category.findMany({
+    select: { slug: true, name: true },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+  });
+}
+
+export async function getCategory(slug: string) {
+  return (await getCategories()).find((c) => c.slug === slug) ?? null;
+}
+
+/** All visible products in a category, newest first. */
+export async function getCategoryProducts(categorySlug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return findCards({ category: { slug: categorySlug } });
+}
+
+export async function getHomeProducts() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const [newArrivals, onSale] = await Promise.all([
+    findCards({ isNew: true }, 8),
+    findCards({ onSale: true }, 8),
+  ]);
+  return { newArrivals, onSale };
+}
+
+/**
+ * Case-insensitive search on name and brand (C-02). Every word must appear in
+ * one of them. Not cached: search terms are too varied to be worth keeping.
+ */
+export async function searchProducts(query: string) {
+  const words = query.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  // Wait for a real request: opening a database connection uses random bytes,
+  // which Next.js rejects while prerendering or prefetching.
+  await connection();
+  return findCards({
+    AND: words.map((word) => {
+      // In SQL LIKE, % and _ are wildcards; match them literally.
+      const contains = word.replace(/[\\%_]/g, "\\$&");
+      return {
+        OR: [
+          { name: { contains, mode: "insensitive" } },
+          { brand: { contains, mode: "insensitive" } },
+        ],
+      };
+    }),
+  });
+}
+
+async function getLowStockThreshold(): Promise<number> {
+  const row = await db.setting.findUnique({
+    where: { key: SETTING_KEYS.lowStockThreshold },
+  });
+  return /^\d+$/.test(row?.value ?? "")
+    ? Number(row!.value)
+    : DEFAULT_LOW_STOCK_THRESHOLD;
+}
+
+export type ProductVariantData = {
+  id: string;
+  label: string;
+  price: number;
+  /** Old price, only while the product is on sale. */
+  was: number | null;
+  status: StockStatus;
+  /** Units left, only when stock is low. */
+  left: number | null;
+};
+
+/** One visible product, or null when it's missing or hidden. */
+export async function getProduct(slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+
+  const [product, lowThreshold] = await Promise.all([
+    db.product.findFirst({
+      where: { AND: [visible, { slug }] },
+      select: {
+        slug: true,
+        name: true,
+        brand: true,
+        gender: true,
+        description: true,
+        isNew: true,
+        onSale: true,
+        category: { select: { slug: true, name: true } },
+        images: {
+          select: { publicId: true, alt: true },
+          orderBy: { sortOrder: "asc" },
+        },
+        variants: {
+          select: {
+            id: true,
+            label: true,
+            price: true,
+            compareAt: true,
+            stock: true,
+          },
+          where: { isActive: true },
+        },
+      },
+    }),
+    getLowStockThreshold(),
+  ]);
+  if (!product) return null;
+
+  const { images, variants, ...rest } = product;
+  return {
+    ...rest,
+    images: images
+      .map((image) => toImage(image, product.name))
+      .filter((image) => image !== null),
+    ogImage: images[0] ? cloudinaryOgImage(images[0].publicId) : null,
+    variants: variants.sort(compareVariants).map((v): ProductVariantData => {
+      const status = stockStatus(v.stock, lowThreshold);
+      return {
+        id: v.id,
+        label: v.label,
+        price: v.price,
+        was: salePriceWas(product.onSale, v.price, v.compareAt),
+        status,
+        left: status === "low" ? v.stock : null,
+      };
+    }),
+  };
+}
+
+/** Slugs of every visible product, newest first (sitemap, prerendering). */
+export async function getProductSlugs() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return db.product.findMany({
+    where: visible,
+    select: { slug: true, updatedAt: true },
+    orderBy: newestFirst,
+  });
+}

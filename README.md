@@ -20,6 +20,25 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Product photos
+
+Products without a photo show a drawing for their category. To use real photos:
+
+1. Make a folder named after the product's slug (the last part of its page address, `/p/<slug>`) and put the photos in it. They show in file-name order, and the first is the main photo:
+
+   ```
+   product-photos/
+     mini-crossbody-bag/
+       1.jpg
+       2.jpg
+   ```
+
+2. Run `npm run photos:sync`. It uploads the photos to Cloudinary and links them to the product.
+
+The shop shows the new photos within about a minute (reload twice if needed). Running it again replaces a product's photos with what's in its folder; products without a folder aren't touched. JPG, PNG, WebP and HEIC work. The `product-photos` folder is not committed to git.
+
+Set `NEXT_PUBLIC_SITE_URL` before deploying: WhatsApp links, the sitemap and share previews use it.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

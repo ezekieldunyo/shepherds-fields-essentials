@@ -47,5 +47,8 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 
+# product photos waiting to be uploaded to Cloudinary (see README)
+/product-photos/
+
 # prisma generated client
 /src/generated/

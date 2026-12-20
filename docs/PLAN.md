@@ -38,17 +38,19 @@ _Notes: Prisma 7 — connection URL and seed command live in `prisma.config.ts` 
 
 ## Phase 2 — Catalog (C-01, C-02, C-03, C-04, C-05, C-13, NF-01, NF-12)
 
-- [ ] Home page: category tiles, "New arrivals", "On sale"
-- [ ] Category page `/c/[slug]` with product grid, sort (newest, price), filters (price range, in stock, gender) via URL search params
-- [ ] Search page `/search?q=` (name + brand, case-insensitive)
-- [ ] Product page `/p/[slug]`: image gallery, variant picker, price (with compare-at when on sale), stock badge, description
-- [ ] Out-of-stock variants disabled; hidden products return 404
-- [ ] `buildWhatsAppLink()` in `lib/whatsapp.ts` + "Ask on WhatsApp" button with product name, variant and URL prefilled + unit test
-- [ ] Cloudinary image helper with responsive sizes and WebP/AVIF via `next/image`
-- [ ] Metadata per page (title, description, Open Graph image); `sitemap.ts`, `robots.ts`
-- [ ] Loading and empty states
+- [x] Home page: category tiles, "New arrivals", "On sale"
+- [x] Category page `/c/[slug]` with product grid, sort (newest, price), filters (price range, in stock, gender) via URL search params
+- [x] Search page `/search?q=` (name + brand, case-insensitive)
+- [x] Product page `/p/[slug]`: image gallery, variant picker, price (with compare-at when on sale), stock badge, description
+- [x] Out-of-stock variants disabled; hidden products return 404
+- [x] `buildWhatsAppLink()` in `lib/whatsapp.ts` + "Ask on WhatsApp" button with product name, variant and URL prefilled + unit test
+- [x] Cloudinary image helper with responsive sizes and WebP/AVIF via `next/image`
+- [x] Metadata per page (title, description, Open Graph image); `sitemap.ts`, `robots.ts`
+- [x] Loading and empty states
 
 **Done when:** a customer can find any seeded product by browsing or search and open its page; Lighthouse mobile performance ≥ 85 on home and product pages.
+
+_Notes: Added a size filter for sneakers (C-03; not in the task list above). Lists show 24 products at a time. Catalogue data is cached for about a minute (`src/lib/catalog.ts`); Phase 6 admin saves should call `updateTag(CATALOG_TAG)`. Cloudinary does the resizing and AVIF/WebP through a `next/image` loader. Products without photos show a category drawing; `npm run photos:sync` uploads real ones (README → Product photos). Lighthouse mobile performance on a local production build: home 96, product page 88 (placeholder); a product with a test photo scored 84 on a slow laptop, so re-check on the deployed site once real photos are in. The header's cart link is a 404 until Phase 3._
 
 ---
 
