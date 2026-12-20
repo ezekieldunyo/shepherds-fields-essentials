@@ -149,6 +149,8 @@ _Notes: Checked on a production build at 360 px with real Paystack test payments
 - [ ] Privacy notice page and footer link (Act 843); promo opt-in respected in broadcasts
 - [ ] Error pages (404, 500) in brand style; error logging
 - [ ] Configure daily DB backups and test a restore
+- [ ] Change the Paystack business name to "Shepherd's Fields Essentials" before going live (customers see it on the payment page)
+- [ ] Consider an optional email field at checkout so Paystack can send customers receipts, instead of using a placeholder address
 - [ ] Deploy to Vercel with production env vars; switch Paystack to live keys; set the webhook URL in the Paystack dashboard
 - [ ] Connect domain; submit sitemap to Google Search Console
 - [ ] Write `README.md` (setup, env vars, scripts, deploy) and a one-page `docs/OWNER-GUIDE.md` in plain English for the owner
