@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { MAX_LINES, MAX_QUANTITY } from "@/lib/cart";
-import { normalizeGhanaPhone } from "@/lib/phone";
+import { phoneSchema } from "./phone";
 
 /** Empty or spaces-only text counts as "not given". */
 const optionalText = (max: number, message: string) =>
@@ -48,12 +48,7 @@ export const orderSchema = z
       .trim()
       .min(2, "Enter your name.")
       .max(80, "Use a shorter name."),
-    phone: z.string().transform((value, ctx) => {
-      const phone = normalizeGhanaPhone(value);
-      if (phone) return phone;
-      ctx.addIssue("Enter a Ghana phone number, like 024 123 4567.");
-      return z.NEVER;
-    }),
+    phone: phoneSchema,
     address: optionalText(300, "Use 300 letters or fewer."),
     notes: optionalText(500, "Use 500 letters or fewer."),
     marketingOptIn: z.boolean(),

@@ -4,16 +4,18 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { WhatsAppIcon } from "@/components/shop/icons";
 import { PayButton } from "@/components/shop/PayButton";
+import { OrderTimeline } from "@/components/shop/OrderTimeline";
 import { OrderTotals } from "@/components/shop/OrderTotals";
+import { TrackForm } from "@/components/shop/TrackForm";
 import { Badge } from "@/components/ui/Badge";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { brandButton, outlineButton } from "@/components/ui/styles";
 import { getShopSettings } from "@/lib/catalog";
 import { formatGHS } from "@/lib/money";
-import { getCustomerPhone } from "@/lib/order-access";
+import { getOrderAccess } from "@/lib/order-access";
 import { getOrderForPhone, orderStatusLabel } from "@/lib/orders";
 import { formatGhanaPhone } from "@/lib/phone";
 import { whatsappChatHref } from "@/lib/site";
+import { normalizeOrderNumber } from "@/lib/validation/track";
 
 export const metadata: Metadata = {
   title: "Your order",
@@ -97,7 +99,7 @@ function statusTone(status: Order["status"]) {
 
 async function OrderDetails({ params }: Props) {
   const orderNumber = (await params).orderNumber.toUpperCase();
-  const phone = await getCustomerPhone();
+  const phone = await getOrderAccess(orderNumber);
   await connection(); // Never prefetch or cache: the payment status changes.
   const { whatsapp, pickupAddress } = await getShopSettings();
   const order = phone ? await getOrderForPhone(orderNumber, phone) : null;
@@ -105,24 +107,22 @@ async function OrderDetails({ params }: Props) {
   // The same answer whether the order doesn't exist or isn't this customer's.
   if (!order || !phone) {
     return (
-      <EmptyState
-        heading="h1"
-        title="We can't show this order here"
-        message="Open it on the phone or browser you ordered with, or send us your order number on WhatsApp."
-      >
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold text-brand">Track your order</h1>
+          <p>To keep orders private, please enter your phone number.</p>
+        </div>
+        <TrackForm orderNumber={normalizeOrderNumber(orderNumber) ?? ""} />
         <a
           href={whatsappChatHref(whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
-          className={brandButton}
+          className={outlineButton}
         >
           <WhatsAppIcon className="size-5" />
-          Message us
+          Need help? Message us
         </a>
-        <Link href="/" className={outlineButton}>
-          Go to the shop
-        </Link>
-      </EmptyState>
+      </div>
     );
   }
 
@@ -145,8 +145,6 @@ async function OrderDetails({ params }: Props) {
         <dl className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
           <dt className="text-sm text-gray-700">Order number</dt>
           <dd className="text-lg font-bold">{order.orderNumber}</dd>
-          <dt className="text-sm text-gray-700">Placed</dt>
-          <dd>{dateFormat.format(order.createdAt)}</dd>
           <dt className="text-sm text-gray-700">Status</dt>
           <dd>
             <Badge tone={statusTone(order.status)}>
@@ -163,6 +161,14 @@ async function OrderDetails({ params }: Props) {
             </PayButton>
           </div>
         )}
+      </section>
+
+      <section className={card}>
+        <h2 className={cardTitle}>Order progress</h2>
+        <OrderTimeline
+          order={order}
+          placedOn={dateFormat.format(order.createdAt)}
+        />
       </section>
 
       <section className={card}>

@@ -24,7 +24,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 The admin is at `/admin`. Log in with the email and password in `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` (the seed creates that admin if there are none). Change them later under **More → Account**.
 
-`AUTH_SECRET` must be set, in `.env` and in Vercel (use a different one for each). `npx auth secret` makes one. Changing it logs everyone out.
+`AUTH_SECRET` must be set, in `.env` and in Vercel (use a different one for each). `npx auth secret` makes one. Changing it logs everyone out, and customers have to enter their phone number again to see an order. Checkout doesn't work without it.
 
 To add another admin, or to get back in after a forgotten password:
 

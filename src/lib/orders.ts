@@ -119,6 +119,18 @@ async function tryCreateOrder(input: OrderInput): Promise<CreateOrderResult> {
   return { ok: true, ...order, isNew: true };
 }
 
+/** Whether this phone number (E.164) placed the order. */
+export async function orderBelongsTo(
+  orderNumber: string,
+  phone: string,
+): Promise<boolean> {
+  const order = await db.order.findFirst({
+    where: { orderNumber, customer: { phone } },
+    select: { id: true },
+  });
+  return order !== null;
+}
+
 /** An order, only when the phone number (E.164) is the one it was made with. */
 export async function getOrderForPhone(orderNumber: string, phone: string) {
   return db.order.findFirst({
@@ -170,4 +182,45 @@ export function orderStatusLabel(
     case "CANCELLED":
       return "Cancelled";
   }
+}
+
+export type TimelineOrder = {
+  status: OrderStatus;
+  fulfillment: "PICKUP" | "DELIVERY";
+};
+
+export type TimelineStep = {
+  label: string;
+  state: "done" | "current" | "next";
+};
+
+/** The steps an order goes through, and how far it has got. */
+export function orderTimeline(order: TimelineOrder): TimelineStep[] {
+  const placed = "Order placed";
+  // We don't keep how far it got before it was cancelled.
+  if (order.status === "CANCELLED") {
+    return [
+      { label: placed, state: "done" },
+      { label: "Cancelled", state: "current" },
+    ];
+  }
+  const statuses: OrderStatus[] = [
+    "PENDING",
+    "CONFIRMED",
+    order.fulfillment === "PICKUP" ? "READY_FOR_PICKUP" : "OUT_FOR_DELIVERY",
+    "COMPLETED",
+  ];
+  const now = statuses.indexOf(order.status);
+  return statuses.map((status, i) => ({
+    label:
+      status === "PENDING"
+        ? placed
+        : orderStatusLabel(status, order.fulfillment),
+    state:
+      i < now || order.status === "COMPLETED"
+        ? "done"
+        : i === now
+          ? "current"
+          : "next",
+  }));
 }

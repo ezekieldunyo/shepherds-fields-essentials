@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { db } from "@/lib/db";
 import { notifyOrder } from "@/lib/notifications";
-import { rememberCustomerPhone } from "@/lib/order-access";
+import { allowOrderAccess } from "@/lib/order-access";
 import { createOrder } from "@/lib/orders";
 import { startPayment } from "@/lib/payments";
 import { loadQuote, type Quote, type QuoteInput } from "@/lib/pricing";
@@ -42,7 +42,7 @@ export async function placeOrder(
   if (result.ok) {
     const { phone, paymentMethod } = parsed.data;
     const { orderNumber } = result;
-    await rememberCustomerPhone(phone);
+    await allowOrderAccess(orderNumber, phone);
     if (paymentMethod !== "PAYSTACK") {
       // Not on a retry, so the customer gets one SMS. Paystack orders get
       // theirs when the payment is confirmed.

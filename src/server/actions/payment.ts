@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { getCustomerPhone } from "@/lib/order-access";
+import { getOrderAccess } from "@/lib/order-access";
 import {
   getPaymentProgress,
   startPayment,
@@ -18,7 +18,7 @@ export async function checkPayment(
   orderNumber: string,
 ): Promise<PaymentProgress | null> {
   const number = orderNumberSchema.parse(orderNumber);
-  const phone = await getCustomerPhone();
+  const phone = await getOrderAccess(number);
   return phone ? getPaymentProgress(number, phone) : null;
 }
 
@@ -38,7 +38,7 @@ const messages = {
 /** "Pay now" or "Try again" for an order that isn't paid yet. */
 export async function payForOrder(orderNumber: string): Promise<PayResult> {
   const number = orderNumberSchema.parse(orderNumber);
-  const phone = await getCustomerPhone();
+  const phone = await getOrderAccess(number);
   if (!phone) return { ok: false, message: messages["not-found"] };
   try {
     const result = await startPayment(number, phone);

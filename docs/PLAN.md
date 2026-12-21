@@ -137,11 +137,13 @@ _Notes: Checked on a production build at 360 px against the Neon dev database, t
 
 ## Phase 8 — Order tracking (C-12)
 
-- [ ] `/track` form: order number + phone → order status page
-- [ ] Status timeline on the order page
-- [ ] Rate-limit lookups; generic error message on mismatch
+- [x] `/track` form: order number + phone → order status page
+- [x] Status timeline on the order page
+- [x] Rate-limit lookups; generic error message on mismatch
 
 **Done when:** a customer can track an order with correct details and learns nothing with wrong ones.
+
+_Notes: Checked on a production build at 360 px against the Neon dev database, then all test data was removed. A wrong phone number, a wrong order number and an order that doesn't exist all get the same answer. Tries are limited to 20 per internet connection and 60 per order number in 15 minutes, and every try counts, right or wrong. The order page shows the same form when it's opened on another phone, for example from an SMS link. The timeline only has a date for "Order placed", because we don't store when each status changed. `/track` is linked from the footer._
 
 ---
 
@@ -194,3 +196,4 @@ _Add a dated one-line note here whenever the build departs from this plan._
 - 2026-12-21 — Phase 6: the seed now only creates an admin when there are none, so running it again can't undo an email or password changed on the Account page.
 - 2026-12-21 — Phase 7: contact numbers and pickup address now come from the `Setting` table (`src/lib/shop-settings.ts`); the ones in `src/lib/site.ts` are only for the seed and as a fallback.
 - 2026-12-21 — Phase 7: running the seed again no longer resets delivery areas the owner has changed.
+- 2026-12-21 — Phase 8: the `httpOnly` cookie that opens an order page is now signed with `AUTH_SECRET` and works for one order only. It used to be a plain phone number, so a faked one could have been used to guess orders without the tracking form's limits. Checkout and payments need `AUTH_SECRET` too now.

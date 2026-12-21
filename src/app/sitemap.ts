@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     { url: absoluteUrl("/") },
+    { url: absoluteUrl("/track") },
     ...categories.map(({ slug }) => ({ url: absoluteUrl(`/c/${slug}`) })),
     ...products.map(({ slug, updatedAt }) => ({
       url: absoluteUrl(`/p/${slug}`),

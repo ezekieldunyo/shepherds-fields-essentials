@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { checkLogin } from "./admin-users";
 import { db } from "./db";
-import { allowAttempt, clearAttempts } from "./rate-limit";
+import { allowAttempt, clearAttempts, clientIp } from "./rate-limit";
 import { loginSchema } from "./validation/admin-user";
 
 export const LOGIN_PATH = "/admin/login";
@@ -43,10 +43,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = loginSchema.safeParse(input);
         if (!parsed.success) return null;
         const { email, password } = parsed.data;
-        const ip =
-          request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-          "unknown";
-        const ipKey = `login:ip:${ip}`;
+        const ipKey = `login:ip:${clientIp(request.headers)}`;
         const emailKey = `login:email:${email}`;
         // The email limit is higher, so a stranger who knows the owner's email
         // can't lock her out with a few wrong passwords.

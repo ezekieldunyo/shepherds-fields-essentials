@@ -1,7 +1,7 @@
 /** Delivery areas, promo codes, shop settings and the customer list. */
 import { z } from "zod";
 import { toPesewas } from "@/lib/money";
-import { normalizeGhanaPhone } from "@/lib/phone";
+import { phoneSchema } from "./phone";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_AMOUNT = 100_000_00; // ₵100,000
@@ -112,18 +112,11 @@ export function lastDay(expiresAt: Date | null): string {
 /** How many "Call / WhatsApp" numbers there's room for. */
 export const MAX_PHONES = 3;
 
-const phone = z.string().transform((value, ctx) => {
-  const e164 = normalizeGhanaPhone(value);
-  if (e164) return e164;
-  ctx.addIssue("Enter a Ghana phone number, like 024 123 4567.");
-  return z.NEVER;
-});
-
 export const settingsSchema = z.object({
-  whatsapp: phone,
+  whatsapp: phoneSchema,
   /** Empty boxes and repeated numbers are left out. */
   phones: z
-    .array(emptyIsNull.pipe(phone.nullable()))
+    .array(emptyIsNull.pipe(phoneSchema.nullable()))
     .max(MAX_PHONES)
     .transform((phones) => [...new Set(phones.filter((p) => p !== null))])
     .refine((phones) => phones.length > 0, {

@@ -70,6 +70,7 @@ src/
     phone.ts                      # normalise to E.164 (+233)
     pricing.ts                    # cart → subtotal, discount, delivery fee, total (server)
     orders.ts                     # createOrder (transaction), reading a customer's order
+    order-access.ts               # signed cookie that opens one order
     stock.ts                      # takeStock, returnStock, status
     paystack.ts                   # initialize, verify, verifyWebhookSignature
     payments.ts                   # startPayment, getPaymentProgress, confirmPayment (webhook)
@@ -317,7 +318,8 @@ model RateLimit {
 
 ### Order tracking
 
-`/track` takes order number + phone; both must match. Rate-limit by IP. The order page never exposes other customers' data.
+- `/track` takes order number + phone; both must match, and every mismatch gets the same answer. Limited per IP address (20 in 15 minutes) and per order number (60 in 15 minutes).
+- Checkout and `/track` set a cookie signed with `AUTH_SECRET` that opens that one order for 30 days (`order-access.ts`). Without it, the order page shows the tracking form, whether or not the order exists.
 
 ## Environment variables
 

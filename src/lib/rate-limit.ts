@@ -26,6 +26,11 @@ export async function allowAttempt(
   return row.count <= limit;
 }
 
+/** The visitor's internet address. On Vercel, visitors can't fake it. */
+export function clientIp(headers: Headers): string {
+  return headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+}
+
 /** Forgets the tries for these keys, and any that are past their time. */
 export async function clearAttempts(...keys: string[]): Promise<void> {
   await db.rateLimit.deleteMany({
