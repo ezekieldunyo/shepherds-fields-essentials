@@ -175,6 +175,7 @@ _Notes: Checked on a production build at 360 px against the Neon dev database, t
 - [ ] WhatsApp Business API notifications
 - [ ] Staff accounts with limited permissions
 - [ ] Loyalty points
+- [ ] Record a timestamp for each order status change and show it on the customer timeline and the admin order page
 
 ## Deviation log
 
