@@ -16,6 +16,7 @@ import {
   nextStatus,
 } from "./order-rules";
 import { addNote } from "./payments";
+import { countPromoUse } from "./promos";
 import { returnStock, takeStock } from "./stock";
 import type { OrderFilters } from "./validation/admin-orders";
 
@@ -24,6 +25,15 @@ export const ORDERS_PER_PAGE = 20;
 /** New orders the owner has to act on, leaving out ones not paid online yet. */
 export const toConfirm = {
   status: "PENDING",
+  OR: [{ paymentMethod: "CASH_ON_DELIVERY" }, { paymentStatus: "PAID" }],
+} satisfies Prisma.OrderWhereInput;
+
+/**
+ * Orders that count in reports and customer totals: not cancelled, and not
+ * left unpaid on the Paystack page.
+ */
+export const countedOrder = {
+  status: { not: "CANCELLED" },
   OR: [{ paymentMethod: "CASH_ON_DELIVERY" }, { paymentStatus: "PAID" }],
 } satisfies Prisma.OrderWhereInput;
 
@@ -72,10 +82,15 @@ function dateFilter(
   }
 }
 
-/** One page of orders, newest first. */
-export async function listOrders({ status, date, page }: OrderFilters) {
+/** One page of orders, newest first. Pass a customer to see only theirs. */
+export async function listOrders(
+  { status, date, page }: OrderFilters,
+  customerId?: string,
+) {
   const rows = await db.order.findMany({
-    where: { AND: [statusFilter(status), dateFilter(date, new Date())] },
+    where: {
+      AND: [statusFilter(status), dateFilter(date, new Date()), { customerId }],
+    },
     select: {
       id: true,
       orderNumber: true,
@@ -136,6 +151,7 @@ const orderForUpdate = {
   total: true,
   cancelNote: true,
   attentionNote: true,
+  promoCodeId: true,
   items: {
     select: {
       variantId: true,
@@ -181,6 +197,7 @@ export function moveOrder(id: string, to: OrderStatus): Promise<Problem> {
           .join(", ");
         return `Not enough in stock for: ${names}. Add stock first, or cancel the order.`;
       }
+      await countPromoUse(tx, order.promoCodeId, 1);
     }
     await tx.order.update({ where: { id }, data: { status: to } });
     return null;
@@ -220,7 +237,10 @@ export function cancelOrder(
 ): Promise<Problem> {
   return changeOrder(id, async (tx, order) => {
     if (!canCancel(order)) return CHANGED;
-    if (hasTakenStock(order.status)) await returnStock(tx, id, order.items);
+    if (hasTakenStock(order.status)) {
+      await returnStock(tx, id, order.items);
+      await countPromoUse(tx, order.promoCodeId, -1);
+    }
 
     const isPaid = order.paymentStatus === "PAID";
     const owed = order.payments.reduce((sum, p) => sum + p.amount, 0);

@@ -14,7 +14,7 @@ describe("site contact links", () => {
 
   it("stores every shop number in E.164 (+233 and 9 digits)", () => {
     for (const p of [site.whatsapp, ...site.phones]) {
-      expect(p.e164).toMatch(/^\+233\d{9}$/);
+      expect(p).toMatch(/^\+233\d{9}$/);
     }
   });
 });

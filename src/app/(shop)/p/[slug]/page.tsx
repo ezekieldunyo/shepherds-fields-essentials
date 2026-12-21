@@ -5,7 +5,7 @@ import { ProductGallery } from "@/components/shop/ProductGallery";
 import { ProductPlaceholder } from "@/components/shop/ProductPlaceholder";
 import { VariantPicker } from "@/components/shop/VariantPicker";
 import { Badge } from "@/components/ui/Badge";
-import { getProduct, getProductSlugs } from "@/lib/catalog";
+import { getProduct, getProductSlugs, getShopSettings } from "@/lib/catalog";
 import { formatGHS } from "@/lib/money";
 import { absoluteUrl, site } from "@/lib/site";
 
@@ -68,6 +68,7 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
   const { category } = product;
+  const { whatsapp } = await getShopSettings();
 
   return (
     <article className="grid gap-6 md:grid-cols-2 md:gap-8">
@@ -108,7 +109,7 @@ export default async function ProductPage({ params }: Props) {
           key={product.slug}
           productName={product.name}
           productUrl={absoluteUrl(`/p/${product.slug}`)}
-          whatsappNumber={site.whatsapp.e164}
+          whatsappNumber={whatsapp}
           variants={product.variants}
         />
 

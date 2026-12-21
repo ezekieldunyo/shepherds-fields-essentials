@@ -1,6 +1,6 @@
 /**
  * Keys of the `Setting` table (key/value strings). Seeded in prisma/seed.ts;
- * edited by the owner on the admin Settings page (Phase 7).
+ * read and saved in shop-settings.ts, and edited on the admin Settings page.
  */
 export const SETTING_KEYS = {
   /** JSON array of E.164 numbers for "Call/WhatsApp". */

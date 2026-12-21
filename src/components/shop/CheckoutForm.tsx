@@ -268,7 +268,9 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
               <span>
                 <span className="font-medium">Delivery</span>
                 <span className="block text-sm text-gray-700">
-                  From {formatGHS(zones[0].fee)}, depending on your area
+                  {zones[0].fee === 0
+                    ? "Free in some areas"
+                    : `From ${formatGHS(zones[0].fee)}, depending on your area`}
                 </span>
               </span>
             </label>
@@ -296,7 +298,7 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
                 <option value="">Choose your area</option>
                 {zones.map((z) => (
                   <option key={z.id} value={z.id}>
-                    {formatGHS(z.fee)} · {z.name}
+                    {z.fee === 0 ? "Free" : formatGHS(z.fee)} · {z.name}
                   </option>
                 ))}
               </select>

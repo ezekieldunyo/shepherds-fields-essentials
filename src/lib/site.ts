@@ -1,25 +1,17 @@
 /**
- * Static shop details used by the layout.
- * Phase 7 (A-14) moves contact numbers, WhatsApp and pickup address into
- * the `Setting` table so the owner can edit them; until then they live here.
+ * Fixed shop details. The owner can change the numbers and the location in
+ * the admin, so pages read those with `getShopSettings()`. The ones here are
+ * only for the seed, and for when a setting is missing.
  * Phone numbers are E.164 (+233…).
  */
-
-export type ShopPhone = { e164: string; display: string };
 
 export const site = {
   name: "Shepherd's Fields Essentials",
   shortName: "Shepherd's Fields",
   tagline: "Quality goods at affordable prices",
   location: "CP Top Hill, Kasoa, Ghana",
-  whatsapp: {
-    e164: "+233535522126",
-    display: "053 552 2126",
-  } satisfies ShopPhone,
-  phones: [
-    { e164: "+233206558271", display: "020 655 8271" },
-    { e164: "+233240146205", display: "024 014 6205" },
-  ] satisfies ShopPhone[],
+  whatsapp: "+233535522126",
+  phones: ["+233206558271", "+233240146205"],
 } as const;
 
 /** `tel:` link for an E.164 number. */

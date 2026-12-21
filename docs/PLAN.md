@@ -123,13 +123,15 @@ _Notes: Checked on a production build at 360 px against the Neon dev database, t
 
 ## Phase 7 — Admin: zones, promos, customers, reports, settings (A-09 to A-12, A-14)
 
-- [ ] Delivery zones CRUD (name, fee, active)
-- [ ] Promo codes CRUD (type, value, min spend, max uses, expiry, active) — `usedCount` increments when an order using it is confirmed
-- [ ] Customers list: name, phone, orders, total spent, last order; tap to see their orders
-- [ ] Reports: today / this week / this month revenue and order count (Africa/Accra time), best sellers, slow movers (no sales in 30 days)
-- [ ] Settings page: contact numbers, WhatsApp number, pickup address, low-stock threshold
+- [x] Delivery zones CRUD (name, fee, active)
+- [x] Promo codes CRUD (type, value, min spend, max uses, expiry, active) — `usedCount` increments when an order using it is confirmed
+- [x] Customers list: name, phone, orders, total spent, last order; tap to see their orders
+- [x] Reports: today / this week / this month revenue and order count (Africa/Accra time), best sellers, slow movers (no sales in 30 days)
+- [x] Settings page: contact numbers, WhatsApp number, pickup address, low-stock threshold
 
 **Done when:** every setting changed in the admin shows up correctly in the shop; report figures match a manual count on seeded data.
+
+_Notes: Checked on a production build at 360 px against the Neon dev database, then all test data was removed. Every setting showed up in the shop on the next page load and in the SMS texts, and the report figures matched a separate count over the raw rows. Confirming, cancelling or sending the webhook several times at once changed `usedCount` once. Cancelling a confirmed order gives its use back. Two orders waiting with the last use of a code can both be confirmed, because the customer was already promised the price. Areas and codes used in an order can be switched off but not deleted, and a used code can't be renamed. "Revenue" is money received (`getSales()`), by payment date and without refunds; order counts and customer totals leave out cancelled orders and online orders that were never paid (`countedOrder`). Weeks start on Monday. Slow movers lists products that are in stock and shown in the shop, oldest first, with the date they were added or last sold. Not in the list above: a customer search. A pickup address much longer than today's makes the "ready for pickup" text two SMS._
 
 ---
 
@@ -190,3 +192,5 @@ _Add a dated one-line note here whenever the build departs from this plan._
 - 2026-12-21 — Phase 6: uses `next-auth` 5.0.0-beta.32 (exact version), the Auth.js release made for the App Router; npm's `latest` is still v4. Upgrade when v5 is stable.
 - 2026-12-21 — Phase 6: migration `admin` adds `RateLimit` (login tries), `AdminUser.sessionVersion` (a new password logs out other devices) and `Order.cancelNote`.
 - 2026-12-21 — Phase 6: the seed now only creates an admin when there are none, so running it again can't undo an email or password changed on the Account page.
+- 2026-12-21 — Phase 7: contact numbers and pickup address now come from the `Setting` table (`src/lib/shop-settings.ts`); the ones in `src/lib/site.ts` are only for the seed and as a fallback.
+- 2026-12-21 — Phase 7: running the seed again no longer resets delivery areas the owner has changed.

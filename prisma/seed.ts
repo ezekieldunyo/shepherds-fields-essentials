@@ -316,7 +316,7 @@ async function main() {
   for (const z of deliveryZones) {
     await db.deliveryZone.upsert({
       where: { id: z.id },
-      update: { name: z.name, fee: toPesewas(z.fee) },
+      update: {}, // The owner may have changed it.
       create: { id: z.id, name: z.name, fee: toPesewas(z.fee) },
     });
   }
@@ -335,11 +335,9 @@ async function main() {
   }
 
   const settings: Record<string, string> = {
-    [SETTING_KEYS.shopPhones]: JSON.stringify(
-      site.phones.map((p) => e164(p.e164)),
-    ),
+    [SETTING_KEYS.shopPhones]: JSON.stringify(site.phones.map(e164)),
     [SETTING_KEYS.whatsappNumber]: e164(
-      process.env.SHOP_WHATSAPP_NUMBER || site.whatsapp.e164,
+      process.env.SHOP_WHATSAPP_NUMBER || site.whatsapp,
     ),
     [SETTING_KEYS.pickupAddress]: site.location,
     [SETTING_KEYS.lowStockThreshold]: "3",

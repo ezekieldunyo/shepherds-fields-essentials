@@ -1,10 +1,13 @@
+import { getShopSettings } from "@/lib/catalog";
+import { formatGhanaPhone } from "@/lib/phone";
 import { site, telHref, whatsappChatHref } from "@/lib/site";
 import { PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
 
 const linkClass =
   "flex min-h-11 items-center gap-3 rounded-md hover:text-white focus-visible:outline-2 focus-visible:outline-white";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { whatsapp, phones, pickupAddress } = await getShopSettings();
   return (
     <footer className="mt-auto bg-brand-dark text-white/90">
       <div className="mx-auto max-w-6xl space-y-4 px-4 py-6 text-sm">
@@ -13,24 +16,24 @@ export function SiteFooter() {
         <ul className="space-y-1">
           <li className="flex min-h-11 items-center gap-3">
             <PinIcon className="size-5 shrink-0" />
-            <span>{site.location}</span>
+            <span className="wrap-anywhere">{pickupAddress}</span>
           </li>
           <li>
             <a
-              href={whatsappChatHref(site.whatsapp.e164)}
+              href={whatsappChatHref(whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className={linkClass}
             >
               <WhatsAppIcon className="size-5 shrink-0" />
-              <span>WhatsApp orders: {site.whatsapp.display}</span>
+              <span>WhatsApp orders: {formatGhanaPhone(whatsapp)}</span>
             </a>
           </li>
-          {site.phones.map((p) => (
-            <li key={p.e164}>
-              <a href={telHref(p.e164)} className={linkClass}>
+          {phones.map((phone) => (
+            <li key={phone}>
+              <a href={telHref(phone)} className={linkClass}>
                 <PhoneIcon className="size-5 shrink-0" />
-                <span>Call / WhatsApp: {p.display}</span>
+                <span>Call / WhatsApp: {formatGhanaPhone(phone)}</span>
               </a>
             </li>
           ))}

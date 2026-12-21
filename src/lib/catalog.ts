@@ -14,12 +14,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { cloudinaryOgImage, cloudinarySrc } from "./cloudinary";
 import { db } from "./db";
 import { compareVariants, salePriceWas, type ProductCardData } from "./listing";
-import { SETTING_KEYS } from "./settings";
-import {
-  DEFAULT_LOW_STOCK_THRESHOLD,
-  stockStatus,
-  type StockStatus,
-} from "./stock";
+import { readShopSettings } from "./shop-settings";
+import { stockStatus, type StockStatus } from "./stock";
 
 export const CATALOG_TAG = "catalog";
 
@@ -161,12 +157,15 @@ export async function getDeliveryZones() {
 }
 
 export async function getLowStockThreshold(): Promise<number> {
-  const row = await db.setting.findUnique({
-    where: { key: SETTING_KEYS.lowStockThreshold },
-  });
-  return /^\d+$/.test(row?.value ?? "")
-    ? Number(row!.value)
-    : DEFAULT_LOW_STOCK_THRESHOLD;
+  return (await readShopSettings()).lowStockThreshold;
+}
+
+/** Contact numbers and pickup address for the shop's pages (A-14). */
+export async function getShopSettings() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return readShopSettings();
 }
 
 export type ProductVariantData = {

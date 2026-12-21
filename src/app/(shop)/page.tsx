@@ -4,7 +4,7 @@ import { WhatsAppIcon } from "@/components/shop/icons";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ctaButton } from "@/components/ui/styles";
-import { getCategories, getHomeProducts } from "@/lib/catalog";
+import { getCategories, getHomeProducts, getShopSettings } from "@/lib/catalog";
 import type { ProductCardData } from "@/lib/listing";
 import { site, whatsappChatHref } from "@/lib/site";
 
@@ -32,10 +32,9 @@ function ProductSection({
 }
 
 export default async function HomePage() {
-  const [categories, { newArrivals, onSale }] = await Promise.all([
-    getCategories(),
-    getHomeProducts(),
-  ]);
+  const [categories, { newArrivals, onSale }, { whatsapp }] = await Promise.all(
+    [getCategories(), getHomeProducts(), getShopSettings()],
+  );
 
   return (
     <div className="space-y-8">
@@ -48,7 +47,7 @@ export default async function HomePage() {
           Kasoa.
         </p>
         <a
-          href={whatsappChatHref(site.whatsapp.e164)}
+          href={whatsappChatHref(whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
           className={`${ctaButton} mt-5`}

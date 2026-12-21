@@ -8,11 +8,12 @@ import { OrderTotals } from "@/components/shop/OrderTotals";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { brandButton, outlineButton } from "@/components/ui/styles";
+import { getShopSettings } from "@/lib/catalog";
 import { formatGHS } from "@/lib/money";
 import { getCustomerPhone } from "@/lib/order-access";
 import { getOrderForPhone, orderStatusLabel } from "@/lib/orders";
 import { formatGhanaPhone } from "@/lib/phone";
-import { site, whatsappChatHref } from "@/lib/site";
+import { whatsappChatHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Your order",
@@ -39,7 +40,11 @@ const needsPayment = (order: Order) =>
   order.paymentStatus === "UNPAID";
 
 /** What happens next, in plain steps. */
-function nextSteps(order: Order, phone: string): string[] {
+function nextSteps(
+  order: Order,
+  phone: string,
+  pickupAddress: string,
+): string[] {
   const isPickup = order.fulfillment === "PICKUP";
   if (needsPayment(order)) {
     return [
@@ -58,7 +63,7 @@ function nextSteps(order: Order, phone: string): string[] {
       return [
         `We'll call or WhatsApp you on ${formatGhanaPhone(phone)} to confirm your order.`,
         isPickup
-          ? `We'll tell you when it's ready to pick up at ${site.location}.`
+          ? `We'll tell you when it's ready to pick up at ${pickupAddress}.`
           : "We'll agree a delivery time with you.",
         ...pay,
       ];
@@ -68,7 +73,7 @@ function nextSteps(order: Order, phone: string): string[] {
         ...pay,
       ];
     case "READY_FOR_PICKUP":
-      return [`Pick up your order at ${site.location}.`, ...pay];
+      return [`Pick up your order at ${pickupAddress}.`, ...pay];
     case "OUT_FOR_DELIVERY":
       return ["Your order is on its way.", ...pay];
     case "COMPLETED":
@@ -94,6 +99,7 @@ async function OrderDetails({ params }: Props) {
   const orderNumber = (await params).orderNumber.toUpperCase();
   const phone = await getCustomerPhone();
   await connection(); // Never prefetch or cache: the payment status changes.
+  const { whatsapp, pickupAddress } = await getShopSettings();
   const order = phone ? await getOrderForPhone(orderNumber, phone) : null;
 
   // The same answer whether the order doesn't exist or isn't this customer's.
@@ -105,7 +111,7 @@ async function OrderDetails({ params }: Props) {
         message="Open it on the phone or browser you ordered with, or send us your order number on WhatsApp."
       >
         <a
-          href={whatsappChatHref(site.whatsapp.e164)}
+          href={whatsappChatHref(whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
           className={brandButton}
@@ -162,7 +168,7 @@ async function OrderDetails({ params }: Props) {
       <section className={card}>
         <h2 className={cardTitle}>What happens next</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
-          {nextSteps(order, phone).map((step) => (
+          {nextSteps(order, phone, pickupAddress).map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
@@ -189,7 +195,7 @@ async function OrderDetails({ params }: Props) {
         <h2 className={cardTitle}>{isPickup ? "Pickup" : "Delivery"}</h2>
         <p className="mt-1 whitespace-pre-line">
           {isPickup
-            ? site.location
+            ? pickupAddress
             : [order.deliveryZone?.name, order.address]
                 .filter(Boolean)
                 .join("\n")}
@@ -203,7 +209,7 @@ async function OrderDetails({ params }: Props) {
 
       <div className="flex flex-wrap gap-3">
         <a
-          href={`${whatsappChatHref(site.whatsapp.e164)}?text=${encodeURIComponent(question)}`}
+          href={`${whatsappChatHref(whatsapp)}?text=${encodeURIComponent(question)}`}
           target="_blank"
           rel="noopener noreferrer"
           className={brandButton}

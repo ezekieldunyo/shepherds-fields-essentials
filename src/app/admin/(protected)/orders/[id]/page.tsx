@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/styles";
 import { getOrder } from "@/lib/admin-orders";
 import { requireAdmin } from "@/lib/auth";
+import { getShopSettings } from "@/lib/catalog";
 import { formatDateTime } from "@/lib/dates";
 import { formatGHS } from "@/lib/money";
 import {
@@ -41,6 +42,7 @@ export default async function OrderPage({
   if (!order) notFound();
 
   const { customer } = order;
+  const { pickupAddress } = await getShopSettings();
   const isPickup = order.fulfillment === "PICKUP";
   const greeting = `Hello ${customer.name}, this is ${site.name} about your order ${order.orderNumber}.`;
 
@@ -139,7 +141,7 @@ export default async function OrderPage({
         <h2 className={cardTitle}>{isPickup ? "Pickup" : "Delivery"}</h2>
         <p className="mt-1 wrap-anywhere whitespace-pre-line">
           {isPickup
-            ? `The customer collects at ${site.location}.`
+            ? `The customer collects at ${pickupAddress}.`
             : [order.deliveryZone?.name, order.address]
                 .filter(Boolean)
                 .join("\n")}

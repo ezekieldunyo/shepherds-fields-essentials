@@ -7,6 +7,8 @@ import type {
 } from "@/generated/prisma/client";
 import { db } from "./db";
 import { formatGHS } from "./money";
+import { formatGhanaPhone } from "./phone";
+import { readShopSettings, type ShopSettings } from "./shop-settings";
 import { absoluteUrl, site } from "./site";
 import { sendSms } from "./sms";
 
@@ -26,21 +28,33 @@ export type SmsOrder = {
   total: number;
 };
 
+/** The owner's settings that some texts mention. */
+export type SmsShop = Pick<ShopSettings, "whatsapp" | "pickupAddress">;
+
 /**
  * The text for an event, or null when it doesn't need one.
  *
- * Keep each text within 160 plain characters, which is one SMS. "₵" or a curly
+ * Keep each text within 160 plain characters, which is one SMS
+ * (a long pickup address can make it two). "₵" or a curly
  * quote would cut that to 70, so amounts say "GHS". Nothing the customer typed
  * goes in: anyone can enter someone else's number at checkout.
  */
-export function orderSms(event: OrderEvent, order: SmsOrder): string | null {
-  const body = smsBody(event, order);
+export function orderSms(
+  event: OrderEvent,
+  order: SmsOrder,
+  shop: SmsShop,
+): string | null {
+  const body = smsBody(event, order, shop);
   if (!body) return null;
   const link = absoluteUrl(`/order/${order.orderNumber}`);
   return `${site.shortName}: ${body} Track: ${link}`;
 }
 
-function smsBody(event: OrderEvent, order: SmsOrder): string | null {
+function smsBody(
+  event: OrderEvent,
+  order: SmsOrder,
+  shop: SmsShop,
+): string | null {
   const number = order.orderNumber;
   const total = formatGHS(order.total).replace("₵", "GHS ");
   const isPaid = order.paymentStatus === "PAID";
@@ -59,11 +73,11 @@ function smsBody(event: OrderEvent, order: SmsOrder): string | null {
     case "OUT_FOR_DELIVERY":
       return `Order ${number} is on its way.${bring}`;
     case "READY_FOR_PICKUP":
-      return `Order ${number} is ready at ${site.location}.${bring}`;
+      return `Order ${number} is ready at ${shop.pickupAddress}.${bring}`;
     case "COMPLETED":
       return `Order ${number} is complete. Thank you for shopping with us!`;
     case "CANCELLED":
-      return `Order ${number} is cancelled. Questions? Call ${site.whatsapp.display}.`;
+      return `Order ${number} is cancelled. Questions? Call ${formatGhanaPhone(shop.whatsapp).replace(/\s/g, " ")}.`;
   }
 }
 
@@ -89,7 +103,7 @@ export async function notifyOrder(
       },
     });
     orderNumber = order.orderNumber;
-    const message = orderSms(event, order);
+    const message = orderSms(event, order, await readShopSettings());
     if (message) await sendSms(order.customer.phone, message);
   } catch (error) {
     console.error(`SMS not sent: ${event} for ${orderNumber}`, error);

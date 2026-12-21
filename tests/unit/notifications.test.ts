@@ -6,11 +6,16 @@ import {
   type SmsOrder,
 } from "@/lib/notifications";
 
-const { findFirstOrThrow, sendSms } = vi.hoisted(() => ({
+const { findFirstOrThrow, sendSms, shop } = vi.hoisted(() => ({
+  shop: {
+    whatsapp: "+233535522126",
+    pickupAddress: "CP Top Hill, Kasoa, Ghana",
+  },
   findFirstOrThrow: vi.fn(),
   sendSms: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({ db: { order: { findFirstOrThrow } } }));
+vi.mock("@/lib/shop-settings", () => ({ readShopSettings: async () => shop }));
 vi.mock("@/lib/sms", () => ({ sendSms }));
 // A realistic live address, so the length check means something.
 vi.mock("@/lib/site", async (original) => ({
@@ -36,9 +41,9 @@ describe("orderSms", () => {
     ["OUT_FOR_DELIVERY", order, "Please have GHS 1,250.00 ready"],
     ["READY_FOR_PICKUP", pickup, "ready at CP Top Hill"],
     ["COMPLETED", paid, "is complete"],
-    ["CANCELLED", order, "is cancelled"],
+    ["CANCELLED", order, "Call 053 552 2126"],
   ])("%s: one SMS with order number and link", (event, input, text) => {
-    const message = orderSms(event, input)!;
+    const message = orderSms(event, input, shop)!;
     expect(message).toContain(text);
     expect(message).toContain("SFE-24A7K9");
     expect(message).toContain(
@@ -50,12 +55,12 @@ describe("orderSms", () => {
   });
 
   it("doesn't ask for money that's already paid", () => {
-    expect(orderSms("OUT_FOR_DELIVERY", paid)).not.toContain("GHS");
-    expect(orderSms("READY_FOR_PICKUP", paid)).not.toContain("GHS");
+    expect(orderSms("OUT_FOR_DELIVERY", paid, shop)).not.toContain("GHS");
+    expect(orderSms("READY_FOR_PICKUP", paid, shop)).not.toContain("GHS");
   });
 
   it("sends nothing when an unpaid cash order is confirmed", () => {
-    expect(orderSms("CONFIRMED", order)).toBeNull();
+    expect(orderSms("CONFIRMED", order, shop)).toBeNull();
   });
 });
 
@@ -72,7 +77,7 @@ describe("notifyOrder", () => {
     await notifyOrder({ orderNumber: order.orderNumber }, "RECEIVED");
     expect(sendSms).toHaveBeenCalledExactlyOnceWith(
       "+233240146205",
-      orderSms("RECEIVED", order),
+      orderSms("RECEIVED", order, shop),
     );
   });
 

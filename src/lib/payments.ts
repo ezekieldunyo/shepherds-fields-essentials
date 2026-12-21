@@ -14,6 +14,7 @@ import {
   verifyTransaction,
   type PaystackTransaction,
 } from "./paystack";
+import { countPromoUse } from "./promos";
 import { absoluteUrl } from "./site";
 import { takeStock } from "./stock";
 
@@ -221,6 +222,7 @@ async function recordPayment(
               paymentStatus: true,
               total: true,
               attentionNote: true,
+              promoCodeId: true,
               items: {
                 select: {
                   variantId: true,
@@ -282,6 +284,9 @@ async function recordPayment(
           },
         });
         return "out-of-stock";
+      }
+      if (order.status === "PENDING") {
+        await countPromoUse(tx, order.promoCodeId, 1);
       }
       await tx.order.update({
         where: { id: orderId },

@@ -36,7 +36,7 @@ src/
         page.tsx                  # dashboard: today's sales, pending orders, low stock
         products/...              # list, new, [id]/edit
         orders/...                # list, [id]
-        customers/page.tsx
+        customers/...               # list, [id]
         zones/page.tsx
         promos/page.tsx
         reports/page.tsx
@@ -59,6 +59,11 @@ src/
     admin-orders.ts               # list, moveOrder, recordCash, cancelOrder, recordRefund
     admin-products.ts             # list, save, delete products; adjustStock
     admin-dashboard.ts            # getSales, getDashboard
+    admin-customers.ts            # listCustomers, getCustomer
+    admin-reports.ts              # getReports: revenue, best sellers, slow movers
+    admin-zones.ts                # list, save, delete delivery areas
+    promos.ts                     # list, save, delete promo codes; countPromoUse
+    shop-settings.ts              # read and save the owner's settings
     order-rules.ts                # allowed status changes (no database)
     rate-limit.ts                 # allowAttempt, clearAttempts
     money.ts                      # pesewas helpers, formatGHS()
@@ -299,6 +304,10 @@ model RateLimit {
 - Cash orders: decrement when the owner moves the order to `CONFIRMED`.
 - Cancel: restock with `StockMovement(CANCEL)` if stock had been decremented.
 - Use conditional updates (`WHERE stock >= qty`) inside transactions so stock never goes negative.
+
+### Promo code uses
+
+- `usedCount` goes up when an order with the code is confirmed (by the owner or the webhook), and down when a confirmed order is cancelled, in the same transaction as the stock change.
 
 ### Admin login
 
