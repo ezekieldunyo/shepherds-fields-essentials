@@ -58,3 +58,44 @@ export async function takeStock(
   });
   return [];
 }
+
+/**
+ * Puts a cancelled order's items back in stock and logs each one as a CANCEL.
+ * Must run inside a transaction, and only for an order that took stock.
+ */
+export async function returnStock(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  items: Pick<SaleItem, "variantId" | "quantity">[],
+): Promise<void> {
+  // The same order as the lock in `takeStock`, so the two can't deadlock.
+  const sorted = [...items].sort((a, b) =>
+    a.variantId < b.variantId ? -1 : 1,
+  );
+  for (const { variantId, quantity } of sorted) {
+    await tx.productVariant.update({
+      where: { id: variantId },
+      data: { stock: { increment: quantity } },
+    });
+  }
+  await tx.stockMovement.createMany({
+    data: items.map(({ variantId, quantity }) => ({
+      variantId,
+      change: quantity,
+      reason: "CANCEL" as const,
+      orderId,
+    })),
+  });
+}
+
+/**
+ * How much stock changes: "add" puts new stock on top, "set" makes it what the
+ * owner counted.
+ */
+export function stockChange(
+  kind: "add" | "set",
+  quantity: number,
+  current: number,
+): number {
+  return kind === "add" ? quantity : quantity - current;
+}

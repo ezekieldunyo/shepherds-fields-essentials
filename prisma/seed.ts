@@ -321,13 +321,18 @@ async function main() {
     });
   }
 
-  const email = env.ADMIN_SEED_EMAIL.toLowerCase();
-  const passwordHash = await bcrypt.hash(env.ADMIN_SEED_PASSWORD, 12);
-  await db.adminUser.upsert({
-    where: { email },
-    update: { passwordHash },
-    create: { email, name: "Shop Owner", passwordHash, role: "OWNER" },
-  });
+  // Only the first admin. Running the seed again must not undo an email or
+  // password changed on the Account page. More admins: npm run admin:create
+  if ((await db.adminUser.count()) === 0) {
+    await db.adminUser.create({
+      data: {
+        email: env.ADMIN_SEED_EMAIL.toLowerCase(),
+        name: "Shop Owner",
+        passwordHash: await bcrypt.hash(env.ADMIN_SEED_PASSWORD, 12),
+        role: "OWNER",
+      },
+    });
+  }
 
   const settings: Record<string, string> = {
     [SETTING_KEYS.shopPhones]: JSON.stringify(

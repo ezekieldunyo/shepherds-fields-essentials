@@ -160,7 +160,7 @@ export async function getDeliveryZones() {
   });
 }
 
-async function getLowStockThreshold(): Promise<number> {
+export async function getLowStockThreshold(): Promise<number> {
   const row = await db.setting.findUnique({
     where: { key: SETTING_KEYS.lowStockThreshold },
   });

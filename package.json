@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "admin:create": "tsx scripts/admin-create.ts",
     "paystack:webhook": "tsx scripts/paystack-webhook.ts",
     "sms:test": "tsx scripts/sms-test.ts",
     "photos:sync": "tsx scripts/sync-photos.ts",
@@ -24,6 +25,7 @@
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "next": "16.5.3",
+    "next-auth": "5.0.0-beta.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.6.7"

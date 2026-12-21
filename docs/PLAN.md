@@ -101,21 +101,23 @@ _Notes: No SMS account yet, so `SMS_PROVIDER=console` prints the texts. The Arke
 
 ## Phase 6 — Admin: auth, products, stock, orders (A-01 to A-08, NF-02, NF-03, NF-05)
 
-- [ ] Auth.js credentials login for `AdminUser` (bcrypt), session check in `admin/(protected)/layout.tsx` and in every admin server action
-- [ ] Login rate limiting
-- [ ] Admin layout: mobile bottom nav (Dashboard, Orders, Products, More)
-- [ ] Dashboard: today's sales, pending orders count, low-stock list, flagged orders
-- [ ] Products: list with search, create/edit form (name, category, brand, description, gender, tags, active), Cloudinary image upload with reorder and delete
-- [ ] Variants editor inside the product form: label, price (entered in cedis, stored in pesewas), compare-at, SKU, stock
-- [ ] Stock adjust dialog with reason → `StockMovement`
-- [ ] Orders list: filter by status and date, newest first, payment badge
-- [ ] Order detail: items, customer (tap to call / WhatsApp), delivery info, payment info, status buttons with allowed transitions only
-- [ ] Record cash payment; confirming a cash order decrements stock
-- [ ] Cancel order (restock if needed) with refund note
-- [ ] Account page `admin/(protected)/account`: logged-in admin changes their name, email and password; current password required for any change; new password hashed with bcrypt; email stays unique
-- [ ] `npm run admin:create` script: creates a new admin user without running the seed (prompts for name, email and password, or reads them from flags/env); refuses an email that already exists
+- [x] Auth.js credentials login for `AdminUser` (bcrypt), session check in `admin/(protected)/layout.tsx` and in every admin server action
+- [x] Login rate limiting
+- [x] Admin layout: mobile bottom nav (Dashboard, Orders, Products, More)
+- [x] Dashboard: today's sales, pending orders count, low-stock list, flagged orders
+- [x] Products: list with search, create/edit form (name, category, brand, description, gender, tags, active), Cloudinary image upload with reorder and delete
+- [x] Variants editor inside the product form: label, price (entered in cedis, stored in pesewas), compare-at, SKU, stock
+- [x] Stock adjust dialog with reason → `StockMovement`
+- [x] Orders list: filter by status and date, newest first, payment badge
+- [x] Order detail: items, customer (tap to call / WhatsApp), delivery info, payment info, status buttons with allowed transitions only
+- [x] Record cash payment; confirming a cash order decrements stock
+- [x] Cancel order (restock if needed) with refund note
+- [x] Account page `admin/(protected)/account`: logged-in admin changes their name, email and password; current password required for any change; new password hashed with bcrypt; email stays unique
+- [x] `npm run admin:create` script: creates a new admin user without running the seed (prompts for name, email and password, or reads them from flags/env); refuses an email that already exists
 
 **Done when:** the owner can log in on a phone, add a product with photos and variants in under 2 minutes, and take an order from Pending to Completed; non-admins can't reach any admin page or action.
+
+_Notes: Checked on a production build at 360 px against the Neon dev database, then all test data was removed. The same action sent 3 to 4 times at once worked once (confirm, cash, cancel, refund), and stock matched its movement history. Without a login, every admin page sends visitors to the login page and every admin action refuses. A unit test fails if a new admin page or action doesn't start with `requireAdmin()`. The owner's under-2-minutes test still needs her, on her own phone. An order can't be completed until it's paid, and an unpaid Paystack order can only be cancelled. A size or product that has been ordered can be hidden but not deleted. "Sales today" is money received today (`getSales()`), so Phase 7's reports should use the same figure. Phase 7 must add `usedCount` to `moveOrder()` as well as `payments.ts`, and link its new pages from `/admin/more`. `src/lib/rate-limit.ts` can be reused in Phases 8 and 9._
 
 ---
 
@@ -185,3 +187,6 @@ _Add a dated one-line note here whenever the build departs from this plan._
 - 2026-12-20 — Phase 3: `createOrder()` reads prices and stock just before its transaction, not inside it. With everything inside, an order took over 4 s from a laptop to Neon, close to Prisma's 5 s limit (now 15 s). The customer, order and items are still saved in one transaction.
 - 2026-12-20 — Phase 4: added `Order.attentionNote` (migration `order_attention_note`) and `src/lib/payments.ts` (start, check and confirm payments). Paystack requires an email, which we don't collect, so it gets `<order number>@example.com`, and Paystack's own email receipts reach nobody.
 - 2026-12-20 — Phase 5: SMS uses Arkesel only (no Hubtel). Added `npm run sms:test` to print or send any order text.
+- 2026-12-21 — Phase 6: uses `next-auth` 5.0.0-beta.32 (exact version), the Auth.js release made for the App Router; npm's `latest` is still v4. Upgrade when v5 is stable.
+- 2026-12-21 — Phase 6: migration `admin` adds `RateLimit` (login tries), `AdminUser.sessionVersion` (a new password logs out other devices) and `Order.cancelNote`.
+- 2026-12-21 — Phase 6: the seed now only creates an admin when there are none, so running it again can't undo an email or password changed on the Account page.

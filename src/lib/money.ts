@@ -45,3 +45,8 @@ export function toPesewas(cedis: string): number {
   }
   return pesewas;
 }
+
+/** Pesewas as text for a form field, e.g. 15000 → "150", 15050 → "150.50". */
+export function toCedisInput(pesewas: number): string {
+  return formatGHS(pesewas).replace(/[₵,]/g, "").replace(/\.00$/, "");
+}

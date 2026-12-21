@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatGHS, toPesewas } from "@/lib/money";
+import { formatGHS, toCedisInput, toPesewas } from "@/lib/money";
 
 describe("formatGHS", () => {
   it("formats pesewas as cedis with two decimals", () => {
@@ -52,4 +52,15 @@ describe("toPesewas", () => {
       expect(() => toPesewas(input)).toThrow(RangeError);
     },
   );
+});
+
+describe("toCedisInput", () => {
+  it.each([
+    [15000, "150"],
+    [15050, "150.50"],
+    [123456, "1234.56"],
+  ])("%i pesewas shows as %j and reads back the same", (pesewas, text) => {
+    expect(toCedisInput(pesewas)).toBe(text);
+    expect(toPesewas(text)).toBe(pesewas);
+  });
 });

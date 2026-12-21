@@ -2,6 +2,7 @@
 import { randomInt } from "node:crypto";
 import type { OrderStatus, Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
+import { isUniqueClash } from "./db-errors";
 import { loadQuote, type Quote } from "./pricing";
 import type { OrderInput } from "./validation/checkout";
 
@@ -22,9 +23,6 @@ export type CreateOrderResult =
   | { ok: true; orderNumber: string; isNew: boolean }
   /** Something changed since the customer last saw the total. */
   | { ok: false; reason: "cart" | "zone" | "promo"; quote: Quote };
-
-const isUniqueClash = (error: unknown) =>
-  error instanceof Error && "code" in error && error.code === "P2002";
 
 /**
  * Saves a new order (PENDING, UNPAID). Prices, stock, promo and delivery fee

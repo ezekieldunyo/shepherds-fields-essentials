@@ -20,7 +20,25 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Admin
+
+The admin is at `/admin`. Log in with the email and password in `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` (the seed creates that admin if there are none). Change them later under **More → Account**.
+
+`AUTH_SECRET` must be set, in `.env` and in Vercel (use a different one for each). `npx auth secret` makes one. Changing it logs everyone out.
+
+To add another admin, or to get back in after a forgotten password:
+
+```powershell
+npm run admin:create
+```
+
+It asks for a name, email and password, and refuses an email that's already in use. It can also read `--name`, `--email` and `--password`, or `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Passwords typed as flags stay in the terminal's history, so prefer the questions. It uses the database in `.env`.
+
+After 8 wrong logins in 15 minutes, that internet connection has to wait until the 15 minutes are over.
+
 ## Product photos
+
+The easiest way is **Products** in the admin. The script below is for adding many at once.
 
 Products without a photo show a drawing for their category. To use real photos:
 
@@ -93,7 +111,7 @@ Add `--times 2` to send it twice at once, or `--forged` to sign it with the wron
 
 ## SMS
 
-Customers get a text when a cash order is placed, when a payment is confirmed, and (from Phase 6) when the owner changes an order's status. The texts are in `src/lib/notifications.ts`. If an SMS fails, the order still goes through and the error is logged as `SMS not sent`.
+Customers get a text when a cash order is placed, when a payment is confirmed, and when the owner changes an order's status. The texts are in `src/lib/notifications.ts`. If an SMS fails, the order still goes through and the error is logged as `SMS not sent`.
 
 With `SMS_PROVIDER=console`, nothing is sent: the text is printed in the terminal running the shop.
 

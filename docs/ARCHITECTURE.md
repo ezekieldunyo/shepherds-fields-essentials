@@ -41,6 +41,8 @@ src/
         promos/page.tsx
         reports/page.tsx
         settings/page.tsx
+        account/page.tsx            # the admin's own name, email, password
+        more/page.tsx               # links that don't fit in the bottom menu, log out
     api/
       auth/[...nextauth]/route.ts
       webhooks/paystack/route.ts
@@ -52,18 +54,25 @@ src/
     admin/
   lib/
     db.ts                         # Prisma client singleton
-    auth.ts                       # Auth.js config
+    auth.ts                       # Auth.js config, requireAdmin()
+    admin-users.ts                # check logins, create and change admins
+    admin-orders.ts               # list, moveOrder, recordCash, cancelOrder, recordRefund
+    admin-products.ts             # list, save, delete products; adjustStock
+    admin-dashboard.ts            # getSales, getDashboard
+    order-rules.ts                # allowed status changes (no database)
+    rate-limit.ts                 # allowAttempt, clearAttempts
     money.ts                      # pesewas helpers, formatGHS()
     phone.ts                      # normalise to E.164 (+233)
     pricing.ts                    # cart → subtotal, discount, delivery fee, total (server)
-    orders.ts                     # createOrder, confirmOrder, cancelOrder (transactions)
-    stock.ts                      # reserve/decrement/restock helpers
+    orders.ts                     # createOrder (transaction), reading a customer's order
+    stock.ts                      # takeStock, returnStock, status
     paystack.ts                   # initialize, verify, verifyWebhookSignature
     payments.ts                   # startPayment, getPaymentProgress, confirmPayment (webhook)
     sms.ts                        # sendSms() behind a provider interface
     notifications.ts              # orderSms() templates, notifyOrder() (never throws)
     whatsapp.ts                   # buildWhatsAppLink()
-    cloudinary.ts
+    cloudinary.ts                 # image URLs
+    cloudinary-upload.ts          # sign uploads from the phone, delete photos
     validation/                   # Zod schemas
   server/actions/                 # server actions (shop + admin)
 tests/
@@ -89,6 +98,7 @@ model AdminUser {
   name         String
   email        String   @unique
   passwordHash String
+  sessionVersion Int   @default(0) // goes up when the password changes
   role         Role     @default(OWNER)
   createdAt    DateTime @default(now())
 }
@@ -199,6 +209,7 @@ model Order {
   deliveryZone   DeliveryZone? @relation(fields: [deliveryZoneId], references: [id])
   address        String?       // address or landmark
   notes          String?
+  cancelNote     String? // for the owner only: why it was cancelled, how it was refunded
   attentionNote  String?       // for the owner only: why this order needs a look
   promoCodeId    String?
   promoCode      PromoCode?    @relation(fields: [promoCodeId], references: [id])
@@ -254,6 +265,14 @@ model Setting {
   key   String @id
   value String
 }
+
+model RateLimit {
+  key     String   @id // e.g. "login:ip:…"
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
 ```
 
 ## Key flows
@@ -280,6 +299,12 @@ model Setting {
 - Cash orders: decrement when the owner moves the order to `CONFIRMED`.
 - Cancel: restock with `StockMovement(CANCEL)` if stock had been decremented.
 - Use conditional updates (`WHERE stock >= qty`) inside transactions so stock never goes negative.
+
+### Admin login
+
+- Auth.js checks the email and password (bcrypt) and keeps only the admin's id and `sessionVersion` in an encrypted cookie for 30 days.
+- `requireAdmin()` runs first in every admin page and action. It looks the admin up again, so a deleted admin or an old password stops working at once.
+- Wrong logins are limited per IP address (8 in 15 minutes) and per email (40 in 15 minutes).
 
 ### Order tracking
 

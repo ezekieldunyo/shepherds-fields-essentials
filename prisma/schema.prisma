@@ -55,12 +55,22 @@ enum StockReason {
 }
 
 model AdminUser {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role     @default(OWNER)
-  createdAt    DateTime @default(now())
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique // lowercase
+  passwordHash   String
+  sessionVersion Int      @default(0) // goes up when the password changes: signs out other devices
+  role           Role     @default(OWNER)
+  createdAt      DateTime @default(now())
+}
+
+// Counts tries per key (e.g. logins per IP address) until resetAt.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }
 
 model Category {
@@ -170,6 +180,7 @@ model Order {
   deliveryZone   DeliveryZone? @relation(fields: [deliveryZoneId], references: [id])
   address        String? // address or landmark
   notes          String?
+  cancelNote     String? // for the owner only: why it was cancelled, how it was refunded
   attentionNote  String? // for the owner only: why this order needs a look
   promoCodeId    String?
   promoCode      PromoCode?    @relation(fields: [promoCodeId], references: [id])
