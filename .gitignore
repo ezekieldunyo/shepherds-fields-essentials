@@ -48,7 +48,8 @@ next-env.d.ts
 /test-results/
 
 # product photos waiting to be uploaded to Cloudinary (see README)
-/product-photos/
+/product-photos/*
+!/product-photos/CREDITS.md
 
 # prisma generated client
 /src/generated/

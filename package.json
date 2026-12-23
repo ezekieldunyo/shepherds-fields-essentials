@@ -16,6 +16,9 @@
     "paystack:webhook": "tsx scripts/paystack-webhook.ts",
     "sms:test": "tsx scripts/sms-test.ts",
     "photos:sync": "tsx scripts/sync-photos.ts",
+    "demo:catalog": "tsx scripts/demo.ts catalog",
+    "demo:photos": "tsx scripts/demo.ts photos",
+    "demo:orders": "tsx scripts/demo.ts orders",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

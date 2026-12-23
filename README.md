@@ -53,9 +53,26 @@ Products without a photo show a drawing for their category. To use real photos:
 
 2. Run `npm run photos:sync`. It uploads the photos to Cloudinary and links them to the product.
 
-The shop shows the new photos within about a minute (reload twice if needed). Running it again replaces a product's photos with what's in its folder; products without a folder aren't touched. JPG, PNG, WebP and HEIC work. The `product-photos` folder is not committed to git.
+The shop shows the new photos within about a minute (reload twice if needed). Running it again replaces a product's photos with what's in its folder; products without a folder aren't touched. JPG, PNG, WebP and HEIC work. The photos in `product-photos` are not committed to git.
 
 Set `NEXT_PUBLIC_SITE_URL` before deploying: WhatsApp links, the sitemap and share previews use it.
+
+## Demo shop
+
+Made-up products, delivery areas and orders for showing the shop to the owner. They go into the demo database, never the one in `.env`.
+
+1. Paste the pooled address of the Neon demo branch into `DATABASE_URL` in `.env.demo`. The commands stop if it's empty or is the same database as in `.env`.
+2. Run these in order:
+
+   ```powershell
+   npm run demo:catalog
+   npm run demo:photos
+   npm run demo:orders
+   ```
+
+`demo:catalog` removes the sample products and areas from the normal seed. `demo:orders` makes 4 orders dated today and yesterday; run it again on the day of the demo so "Sales today" isn't empty. All three are safe to run again.
+
+The products are in `scripts/demo-catalog.ts`. Photo sources and licences are in `product-photos/CREDITS.md`.
 
 ## Testing Paystack payments
 
