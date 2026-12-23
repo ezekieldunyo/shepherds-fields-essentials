@@ -86,7 +86,7 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
         title={
           placedOrder.payUrl
             ? "Opening the payment page…"
-            : "Your order is placed"
+            : "Thank you! We've got your order."
         }
         message={
           placedOrder.payUrl
@@ -173,7 +173,7 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
       if (control instanceof HTMLElement) control.focus();
     } catch {
       setMessage(
-        "We couldn't send your order. Check your internet connection and try again. Trying again won't create a second order.",
+        "We couldn't send your order. Please check your internet and try again. Don't worry, you won't order twice.",
       );
     } finally {
       setSending(false);
@@ -334,7 +334,7 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
             name="notes"
             rows={2}
             maxLength={500}
-            placeholder="Anything we should know"
+            placeholder="Anything you want us to know"
             onChange={() => clearError("notes")}
             {...invalid("notes")}
             className={`${field} mt-1 py-2`}
@@ -477,6 +477,16 @@ export function CheckoutForm({ zones, pickupAddress }: Props) {
         />
         Send me offers and new arrivals by SMS (optional)
       </label>
+
+      <p className="text-sm text-gray-700">
+        We use your details to handle your order.{" "}
+        <Link
+          href="/privacy"
+          className="inline-block py-3 font-medium text-brand underline underline-offset-4"
+        >
+          How we use your details
+        </Link>
+      </p>
 
       <div role="alert">
         {message && (

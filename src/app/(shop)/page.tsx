@@ -1,15 +1,49 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
+import Link from "next/link";
 import { CategoryTiles } from "@/components/shop/CategoryTiles";
-import { WhatsAppIcon } from "@/components/shop/icons";
+import { HomeHero } from "@/components/shop/HomeHero";
+import { PackageIcon } from "@/components/shop/icons";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { ctaButton } from "@/components/ui/styles";
-import { getCategories, getHomeProducts, getShopSettings } from "@/lib/catalog";
+import { outlineButton } from "@/components/ui/styles";
+import {
+  getCategoryTiles,
+  getHomeProducts,
+  getHomeShareImage,
+  getShopSettings,
+} from "@/lib/catalog";
 import type { ProductCardData } from "@/lib/listing";
-import { site, whatsappChatHref } from "@/lib/site";
+import { site } from "@/lib/site";
 
 // Title and description come from the root layout.
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export async function generateMetadata(
+  _props: PageProps<"/">,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  const image = await getHomeShareImage();
+  const { openGraph } = await parent;
+  return {
+    alternates: { canonical: "/" },
+    openGraph: {
+      title: `${site.name}. ${site.tagline}`,
+      siteName: site.name,
+      locale: "en_GH",
+      type: "website",
+      url: "/",
+      // Without photos, use the shop's default share image.
+      images: image
+        ? [
+            {
+              url: image,
+              width: 1200,
+              height: 630,
+              alt: `${site.name}. ${site.tagline}`,
+            },
+          ]
+        : openGraph?.images,
+    },
+  };
+}
 
 function ProductSection({
   id,
@@ -31,47 +65,46 @@ function ProductSection({
   );
 }
 
+/** One photo per category, so the banner shows what the shop sells. */
+const HERO_CATEGORIES = ["sneakers", "ladies-bags", "perfumes"];
+
 export default async function HomePage() {
   const [categories, { newArrivals, onSale }, { whatsapp }] = await Promise.all(
-    [getCategories(), getHomeProducts(), getShopSettings()],
+    [getCategoryTiles(), getHomeProducts(), getShopSettings()],
   );
+  const heroPhotos = HERO_CATEGORIES.flatMap((slug) => {
+    const inCategory = newArrivals.find((p) => p.categorySlug === slug);
+    const image =
+      inCategory?.image ?? categories.find((c) => c.slug === slug)?.image;
+    return image ? [image] : [];
+  });
 
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl bg-brand px-5 py-7 text-white sm:px-8 sm:py-10">
-        <h1 className="text-2xl leading-tight font-bold sm:text-3xl">
-          {site.tagline}
-        </h1>
-        <p className="mt-2 max-w-lg text-white/90">
-          Perfumes, body care, ladies&apos; bags and sneakers from our shop in
-          Kasoa.
-        </p>
-        <a
-          href={whatsappChatHref(whatsapp)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${ctaButton} mt-5`}
-        >
-          <WhatsAppIcon className="size-5" />
-          Order on WhatsApp
-        </a>
-      </section>
+      <HomeHero photos={heroPhotos} whatsapp={whatsapp} />
 
       <section aria-labelledby="categories">
         <h2 id="categories" className="mb-3 text-xl font-bold text-brand">
-          Shop by category
+          What are you looking for?
         </h2>
         <CategoryTiles categories={categories} />
       </section>
 
-      <ProductSection id="new" title="New arrivals" products={newArrivals} />
-      <ProductSection id="sale" title="On sale" products={onSale} />
+      <ProductSection id="new" title="Just arrived" products={newArrivals} />
+      <ProductSection id="sale" title="Special offers" products={onSale} />
 
-      {newArrivals.length === 0 && onSale.length === 0 && (
+      {newArrivals.length === 0 && onSale.length === 0 ? (
         <EmptyState
+          icon={<PackageIcon />}
           title="New stock is on the way"
-          message="Choose a category above, or send us a message on WhatsApp."
+          message="Pick a category above, or send us a message on WhatsApp."
         />
+      ) : (
+        <div className="text-center">
+          <Link href="/shop" className={outlineButton}>
+            See all products
+          </Link>
+        </div>
       )}
     </div>
   );

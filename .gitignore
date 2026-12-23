@@ -53,3 +53,6 @@ next-env.d.ts
 
 # prisma generated client
 /src/generated/
+
+# the owner's flyer: for reference only
+/brand/flyer.jpg

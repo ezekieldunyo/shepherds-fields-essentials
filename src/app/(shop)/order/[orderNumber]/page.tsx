@@ -79,7 +79,9 @@ function nextSteps(
     case "OUT_FOR_DELIVERY":
       return ["Your order is on its way.", ...pay];
     case "COMPLETED":
-      return ["This order is complete. Thank you for shopping with us!"];
+      return [
+        "You have your items. Thank you for buying from us, please come again!",
+      ];
     case "CANCELLED":
       return ["This order was cancelled. Message us if you have a question."];
   }
@@ -110,7 +112,7 @@ async function OrderDetails({ params }: Props) {
       <div className="space-y-4">
         <div>
           <h1 className="text-2xl font-bold text-brand">Track your order</h1>
-          <p>To keep orders private, please enter your phone number.</p>
+          <p>To keep your order private, please enter your phone number.</p>
         </div>
         <TrackForm orderNumber={normalizeOrderNumber(orderNumber) ?? ""} />
         <a
@@ -135,7 +137,7 @@ async function OrderDetails({ params }: Props) {
       <section className={card}>
         <h1 className="text-2xl font-bold text-brand">
           {unpaid
-            ? "Your order is saved. Please pay to finish."
+            ? "We've kept your order. Please pay to finish."
             : order.status === "PENDING"
               ? "Thank you! We've got your order."
               : order.status === "CONFIRMED" && order.paymentStatus === "PAID"
@@ -223,7 +225,7 @@ async function OrderDetails({ params }: Props) {
           <WhatsAppIcon className="size-5" />
           Ask about this order
         </a>
-        <Link href="/" className={outlineButton}>
+        <Link href="/shop" className={outlineButton}>
           Continue shopping
         </Link>
       </div>

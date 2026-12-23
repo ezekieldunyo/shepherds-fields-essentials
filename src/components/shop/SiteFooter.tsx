@@ -2,7 +2,14 @@ import Link from "next/link";
 import { getShopSettings } from "@/lib/catalog";
 import { formatGhanaPhone } from "@/lib/phone";
 import { site, telHref, whatsappChatHref } from "@/lib/site";
-import { PackageIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
+import {
+  InfoIcon,
+  LockIcon,
+  PackageIcon,
+  PhoneIcon,
+  PinIcon,
+  WhatsAppIcon,
+} from "./icons";
 
 const linkClass =
   "flex min-h-11 items-center gap-3 rounded-md hover:text-white focus-visible:outline-2 focus-visible:outline-white";
@@ -19,6 +26,18 @@ export async function SiteFooter() {
             <Link href="/track" className={linkClass}>
               <PackageIcon className="size-5 shrink-0" />
               <span>Track your order</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/about" className={linkClass}>
+              <InfoIcon className="size-5 shrink-0" />
+              <span>About and contact</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/privacy" className={linkClass}>
+              <LockIcon className="size-5 shrink-0" />
+              <span>Privacy notice</span>
             </Link>
           </li>
           <li className="flex min-h-11 items-center gap-3">

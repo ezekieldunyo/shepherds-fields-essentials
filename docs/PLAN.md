@@ -154,8 +154,11 @@ _Notes: Checked on a production build at 360 px against the Neon dev database, t
 - [ ] Security headers (CSP, etc.), check all admin actions have session checks, check no secrets reach the client bundle
 - [ ] Accessibility pass: alt text, labels, contrast, keyboard focus
 - [ ] Performance pass on throttled 4G; image sizes; remove unused JS
-- [ ] Privacy notice page and footer link (Act 843); promo opt-in respected in broadcasts
-- [ ] Error pages (404, 500) in brand style; error logging
+- [x] Privacy notice page and footer link (Act 843)
+- [ ] Promo opt-in respected in broadcasts (with A-13)
+- [x] Error pages (404, 500) in brand style
+- [ ] Error logging
+- [ ] Owner reads the privacy notice, gives her opening hours (`openingHours` in `src/lib/site.ts`) and checks if she must register with the Data Protection Commission
 - [ ] Configure daily DB backups and test a restore
 - [ ] Change the Paystack business name to "Shepherd's Fields Essentials" before going live (customers see it on the payment page)
 - [ ] Consider an optional email field at checkout so Paystack can send customers receipts, instead of using a placeholder address
@@ -198,3 +201,7 @@ _Add a dated one-line note here whenever the build departs from this plan._
 - 2026-12-21 — Phase 7: contact numbers and pickup address now come from the `Setting` table (`src/lib/shop-settings.ts`); the ones in `src/lib/site.ts` are only for the seed and as a fallback.
 - 2026-12-21 — Phase 7: running the seed again no longer resets delivery areas the owner has changed.
 - 2026-12-21 — Phase 8: the `httpOnly` cookie that opens an order page is now signed with `AUTH_SECRET` and works for one order only. It used to be a plain phone number, so a faked one could have been used to guess orders without the tracking form's limits. Checkout and payments need `AUTH_SECRET` too now.
+- 2026-12-23 — Before the owner demo, ahead of Phase 9: redrew the logo from the flyer (`public/logo.svg`, `logo-white.svg`), added app icons and a manifest, and changed the brand colours to the flyer's: brand `#64198b`, blush `#ffe4ec`, cta `#ff9d14`.
+- 2026-12-23 — Added pages that weren't in the plan: `/shop` (all products) and `/about` (contact, with opening hours still to come), plus `/privacy` from Phase 9.
+- 2026-12-23 — Link previews show the photo, name and price. Cloudinary draws the text (`src/lib/share-image.ts`), so a new price makes a new picture address.
+- 2026-12-23 — First Playwright tests (`tests/e2e/shop-pages.spec.ts`): follow every shop link and check that no page scrolls sideways at 360 px. They only read pages.

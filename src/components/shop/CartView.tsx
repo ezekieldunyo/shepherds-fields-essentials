@@ -8,6 +8,7 @@ import { MAX_QUANTITY } from "@/lib/cart";
 import { cart, useCart } from "@/lib/cart-store";
 import { formatGHS } from "@/lib/money";
 import type { QuoteLine } from "@/lib/pricing";
+import { CartIcon } from "./icons";
 import { ProductPlaceholder } from "./ProductPlaceholder";
 import { useQuote } from "./useQuote";
 
@@ -24,10 +25,11 @@ export function CartSkeleton() {
 export function EmptyCart() {
   return (
     <EmptyState
+      icon={<CartIcon />}
       title="Your cart is empty"
-      message="Find something you like and tap “Add to cart”."
+      message="When you see something you like, tap “Add to cart” and it will wait for you here."
     >
-      <Link href="/" className={brandButton}>
+      <Link href="/shop" className={brandButton}>
         Start shopping
       </Link>
     </EmptyState>
@@ -38,7 +40,7 @@ export function QuoteFailed({ onRetry }: { onRetry: () => void }) {
   return (
     <div role="alert" className="rounded-2xl bg-amber-100 p-4 text-amber-900">
       <p>
-        We couldn&apos;t check the latest prices. Check your internet connection
+        We couldn&apos;t check today&apos;s prices. Please check your internet
         and try again.
       </p>
       <button
@@ -237,11 +239,11 @@ export function CartView() {
               </span>
             </p>
             <p className="text-sm text-gray-700">
-              Delivery and promo codes are added at checkout.
+              You can choose delivery and add a promo code on the next page.
             </p>
             {isCurrent && quote && !quote.canCheckout && (
               <p className="text-sm font-medium text-amber-900">
-                Fix the items marked above to continue.
+                Please fix the items marked above, then you can go on.
               </p>
             )}
             {isCurrent && quote?.canCheckout ? (

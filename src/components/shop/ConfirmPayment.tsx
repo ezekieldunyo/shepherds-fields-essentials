@@ -95,8 +95,8 @@ export function ConfirmPayment({ orderNumber }: { orderNumber: string }) {
         title="Confirming your payment…"
         message={
           progress === "waiting"
-            ? "If you're paying with Mobile Money, approve the payment on your phone."
-            : "This takes a few seconds. Please keep this page open."
+            ? "If you're paying with MoMo, approve the payment on your phone."
+            : "This takes a few seconds. Please stay on this page."
         }
       >
         <span

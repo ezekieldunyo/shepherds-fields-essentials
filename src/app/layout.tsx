@@ -19,11 +19,12 @@ export const metadata: Metadata = {
   },
   description: `Perfumes, body splash, shower gels, ladies' bags and sneakers in Kasoa. ${site.tagline}.`,
   openGraph: { siteName: site.name, locale: "en_GH", type: "website" },
+  appleWebApp: { title: site.shortName },
   twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#5b21b6",
+  themeColor: "#64198b",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

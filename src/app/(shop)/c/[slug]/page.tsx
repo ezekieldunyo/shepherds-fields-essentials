@@ -2,17 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ListingControls } from "@/components/shop/ListingControls";
-import {
-  PagedProductGrid,
-  ProductGridSkeleton,
-} from "@/components/shop/ProductGrid";
+import { PackageIcon } from "@/components/shop/icons";
+import { ProductGridSkeleton } from "@/components/shop/ProductGrid";
+import { ProductListing } from "@/components/shop/ProductListing";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { brandButton } from "@/components/ui/styles";
 import { getCategories, getCategory, getCategoryProducts } from "@/lib/catalog";
-import { applyListing, filterOptions } from "@/lib/listing";
+import { filterOptions } from "@/lib/listing";
 import { site } from "@/lib/site";
-import { parseListingParams } from "@/lib/validation/listing";
 
 type Props = PageProps<"/c/[slug]">;
 
@@ -44,55 +41,28 @@ async function CategoryTitle({ params }: Pick<Props, "params">) {
 async function CategoryResults({ params, searchParams }: Props) {
   const [{ slug }, rawParams] = await Promise.all([params, searchParams]);
   const products = await getCategoryProducts(slug);
-  const path = `/c/${slug}`;
 
   if (products.length === 0) {
     return (
       <EmptyState
-        title="Nothing here yet"
-        message="We're adding products to this category. Please check back soon."
+        icon={<PackageIcon />}
+        title="New stock is on the way"
+        message="We don't have anything here today. Please check again soon, or look at our other items."
       >
-        <Link href="/" className={brandButton}>
-          See other categories
+        <Link href="/shop" className={brandButton}>
+          See all products
         </Link>
       </EmptyState>
     );
   }
 
-  const filters = parseListingParams(rawParams);
-  const results = applyListing(products, filters);
-
   return (
-    <div className="space-y-4">
-      <ListingControls
-        path={path}
-        filters={filters}
-        options={filterOptions(products, slug)}
-      />
-      <p role="status" className="text-sm text-gray-700">
-        {results.length} {results.length === 1 ? "product" : "products"}
-      </p>
-      {results.length > 0 ? (
-        <section>
-          <h2 className="sr-only">Products</h2>
-          <PagedProductGrid
-            products={results}
-            show={filters.show}
-            path={path}
-            params={rawParams}
-          />
-        </section>
-      ) : (
-        <EmptyState
-          title="No products match"
-          message="Try a wider price range or remove a filter."
-        >
-          <Link href={path} className={brandButton}>
-            Clear filters
-          </Link>
-        </EmptyState>
-      )}
-    </div>
+    <ProductListing
+      products={products}
+      path={`/c/${slug}`}
+      params={rawParams}
+      options={filterOptions(products, slug)}
+    />
   );
 }
 

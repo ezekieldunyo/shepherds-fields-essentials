@@ -10,6 +10,8 @@ export const site = {
   shortName: "Shepherd's Fields",
   tagline: "Quality goods at affordable prices",
   location: "CP Top Hill, Kasoa, Ghana",
+  /** Placeholder: put the real hours here, e.g. "Mon to Sat, 8 am to 6 pm". */
+  openingHours: "Please call or WhatsApp us before you come.",
   whatsapp: "+233535522126",
   phones: ["+233206558271", "+233240146205"],
 } as const;

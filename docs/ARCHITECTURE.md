@@ -20,6 +20,7 @@ src/
   app/
     (shop)/
       page.tsx                    # home: categories, new arrivals, on sale
+      shop/page.tsx               # all products + filters
       c/[slug]/page.tsx           # category listing + filters
       p/[slug]/page.tsx           # product page
       search/page.tsx
@@ -28,6 +29,8 @@ src/
       order/[orderNumber]/page.tsx  # confirmation + status (requires phone match)
       order/[orderNumber]/confirm/page.tsx  # back from Paystack: waits for the webhook
       track/page.tsx              # order number + phone lookup form
+      about/page.tsx              # about, contact, opening hours
+      privacy/page.tsx            # privacy notice (Act 843)
       layout.tsx
     admin/
       login/page.tsx
@@ -46,6 +49,8 @@ src/
     api/
       auth/[...nextauth]/route.ts
       webhooks/paystack/route.ts
+    global-error.tsx              # when the whole site fails; inline styles only
+    manifest.ts                   # name and icons for "Add to Home Screen"
     sitemap.ts
     robots.ts
   components/
@@ -68,6 +73,7 @@ src/
     rate-limit.ts                 # allowAttempt, clearAttempts
     money.ts                      # pesewas helpers, formatGHS()
     phone.ts                      # normalise to E.164 (+233)
+    share-image.ts                # link preview pictures (Cloudinary text on photo)
     pricing.ts                    # cart → subtotal, discount, delivery fee, total (server)
     orders.ts                     # createOrder (transaction), reading a customer's order
     order-access.ts               # signed cookie that opens one order

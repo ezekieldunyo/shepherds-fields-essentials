@@ -23,7 +23,7 @@ export function PayButton({
       if (result.ok) window.location.assign(result.url);
       else setMessage(result.message);
     } catch {
-      setMessage("Check your internet connection and try again.");
+      setMessage("Please check your internet and try again.");
     } finally {
       setBusy(false);
     }

@@ -35,7 +35,7 @@ export async function generateMetadata(
   const title = product.name;
   const description = [
     product.description,
-    `From ${formatGHS(product.variants[0].price)} at ${site.name}, Kasoa.`,
+    `${product.variants.some((v) => v.price > product.variants[0].price) ? "From " : ""}${formatGHS(product.variants[0].price)} at ${site.name}, Kasoa.`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -50,10 +50,10 @@ export async function generateMetadata(
       url: path,
       siteName: site.name,
       // Without a photo, use the shop's default share image.
-      images: product.ogImage
+      images: product.shareImage
         ? [
             {
-              url: product.ogImage,
+              url: product.shareImage,
               width: 1200,
               height: 630,
               alt: product.name,

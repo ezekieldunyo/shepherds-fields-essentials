@@ -13,7 +13,9 @@ export default function TrackPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-brand">Track your order</h1>
-        <p>Enter your details to see how your order is going.</p>
+        <p>
+          Want to know where your order has reached? Enter your details below.
+        </p>
       </div>
       <TrackForm />
     </div>

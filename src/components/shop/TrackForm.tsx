@@ -12,7 +12,7 @@ async function track(previous: TrackResult | null, form: FormData) {
     return await trackOrder(previous, form);
   } catch (error) {
     unstable_rethrow(error); // Going to the order's page isn't a failure.
-    return { message: "Check your internet connection and try again." };
+    return { message: "Please check your internet and try again." };
   }
 }
 
@@ -50,7 +50,7 @@ export function TrackForm({ orderNumber = "" }: { orderNumber?: string }) {
         required
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
-        hint="The one you gave when you ordered."
+        hint="The number you used for the order."
         error={shown?.errors?.phone}
       />
       <ErrorMessage>{shown?.message ?? null}</ErrorMessage>

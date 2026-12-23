@@ -11,9 +11,11 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
-import { cloudinaryOgImage, cloudinarySrc } from "./cloudinary";
+import { cloudinarySrc } from "./cloudinary";
 import { db } from "./db";
 import { compareVariants, salePriceWas, type ProductCardData } from "./listing";
+import { formatGHS } from "./money";
+import { homeShareImage, productShareImage } from "./share-image";
 import { readShopSettings } from "./shop-settings";
 import { stockStatus, type StockStatus } from "./stock";
 
@@ -101,6 +103,38 @@ export async function getCategory(slug: string) {
   return (await getCategories()).find((c) => c.slug === slug) ?? null;
 }
 
+/** Categories, each with its newest product photo (null when it has none). */
+export async function getCategoryTiles() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const categories = await db.category.findMany({
+    select: {
+      slug: true,
+      name: true,
+      products: {
+        where: { AND: [visible, { images: { some: {} } }] },
+        select: { images: cardSelect.images },
+        orderBy: newestFirst,
+        take: 1,
+      },
+    },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+  });
+  return categories.map(({ slug, name, products }) => {
+    const photo = products[0]?.images[0];
+    return { slug, name, image: photo ? toImage(photo, name) : null };
+  });
+}
+
+/** Every visible product, newest first. */
+export async function getAllProducts() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return findCards({});
+}
+
 /** All visible products in a category, newest first. */
 export async function getCategoryProducts(categorySlug: string) {
   "use cache";
@@ -118,6 +152,20 @@ export async function getHomeProducts() {
     findCards({ onSale: true }, 8),
   ]);
   return { newArrivals, onSale };
+}
+
+/** Link preview for the home page, with the newest photos. */
+export async function getHomeShareImage() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const products = await db.product.findMany({
+    where: { AND: [visible, { images: { some: {} } }] },
+    select: { images: cardSelect.images },
+    orderBy: [{ isNew: "desc" }, ...newestFirst],
+    take: 4,
+  });
+  return homeShareImage(products.map((p) => p.images[0].publicId));
 }
 
 /**
@@ -217,14 +265,21 @@ export async function getProduct(slug: string) {
   ]);
   if (!product) return null;
 
-  const { images, variants, ...rest } = product;
+  const { images, ...rest } = product;
+  const variants = product.variants.sort(compareVariants);
+  const isFrom = variants.some((v) => v.price > variants[0].price);
   return {
     ...rest,
     images: images
       .map((image) => toImage(image, product.name))
       .filter((image) => image !== null),
-    ogImage: images[0] ? cloudinaryOgImage(images[0].publicId) : null,
-    variants: variants.sort(compareVariants).map((v): ProductVariantData => {
+    shareImage: images[0]
+      ? productShareImage(images[0].publicId, {
+          name: product.name,
+          price: `${isFrom ? "From " : ""}${formatGHS(variants[0].price)}`,
+        })
+      : null,
+    variants: variants.map((v): ProductVariantData => {
       const status = stockStatus(v.stock, lowThreshold);
       return {
         id: v.id,

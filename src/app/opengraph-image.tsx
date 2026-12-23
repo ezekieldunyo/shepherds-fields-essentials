@@ -18,16 +18,16 @@ export default async function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "center",
         padding: 80,
-        background: "#5b21b6",
+        background: "#64198b",
         color: "#ffffff",
       }}
     >
       <div style={{ fontSize: 76, lineHeight: 1.1 }}>{site.name}</div>
-      <div style={{ fontSize: 38, marginTop: 28, color: "#fce7f3" }}>
+      <div style={{ fontSize: 38, marginTop: 28, color: "#ffe4ec" }}>
         {site.tagline}
       </div>
       <div
-        style={{ width: 160, height: 12, marginTop: 44, background: "#f97316" }}
+        style={{ width: 160, height: 12, marginTop: 44, background: "#ff9d14" }}
       />
       <div style={{ fontSize: 30, marginTop: 44 }}>{pickupAddress}</div>
     </div>,

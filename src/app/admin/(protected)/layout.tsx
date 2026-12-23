@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { Logo } from "@/components/ui/Logo";
 import { requireAdmin } from "@/lib/auth";
-import { site } from "@/lib/site";
 
 // Waits for the login check, so nobody else sees even an empty admin page.
 export const instant = false;
@@ -14,9 +14,12 @@ export default async function ProtectedLayout({
   return (
     <>
       <header className="bg-brand text-white">
-        <div className="mx-auto flex h-12 max-w-2xl items-center px-4">
-          <Link href="/admin" className="truncate font-bold">
-            {site.name}
+        <div className="mx-auto flex h-14 max-w-2xl items-center px-4">
+          <Link
+            href="/admin"
+            className="flex min-h-11 items-center rounded-md focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <Logo className="h-10 w-auto" />
           </Link>
         </div>
       </header>
