@@ -1,5 +1,5 @@
 /** Shared class names. All controls are at least 44px tall (NF-02). */
-const focus =
+export const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export const ctaButton = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-cta px-5 font-semibold text-gray-900 hover:bg-cta-light disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-600 ${focus}`;

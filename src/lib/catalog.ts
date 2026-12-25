@@ -78,13 +78,11 @@ function toCard(row: CardRow): ProductCardData {
 
 async function findCards(
   where: Prisma.ProductWhereInput,
-  take?: number,
 ): Promise<ProductCardData[]> {
   const rows = await db.product.findMany({
     where: { AND: [visible, where] },
     select: cardSelect,
     orderBy: newestFirst,
-    take,
   });
   return rows.map(toCard);
 }
@@ -143,15 +141,29 @@ export async function getCategoryProducts(categorySlug: string) {
   return findCards({ category: { slug: categorySlug } });
 }
 
-export async function getHomeProducts() {
+/** Every category with its newest 4 visible products, for the home page. */
+export async function getHomeShelves() {
   "use cache";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
-  const [newArrivals, onSale] = await Promise.all([
-    findCards({ isNew: true }, 8),
-    findCards({ onSale: true }, 8),
-  ]);
-  return { newArrivals, onSale };
+  const categories = await db.category.findMany({
+    select: {
+      slug: true,
+      name: true,
+      products: {
+        where: visible,
+        select: cardSelect,
+        orderBy: newestFirst,
+        take: 4,
+      },
+    },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+  });
+  return categories.map(({ slug, name, products }) => ({
+    slug,
+    name,
+    products: products.map(toCard),
+  }));
 }
 
 /** Link preview for the home page, with the newest photos. */

@@ -64,13 +64,38 @@ test("every link in the shop works and every page fits a small phone", async ({
   }
 });
 
-test("Shop now opens all the products", async ({ page }) => {
+test("home shelves swipe sideways on phones and show 4 across on desktop", async ({
+  page,
+}) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Shop now" }).click();
-  await expect(page).toHaveURL("/shop");
-  await expect(
-    page.getByRole("heading", { level: 1, name: "All products" }),
-  ).toBeVisible();
+  const shelves = page.locator("main section");
+  expect(await shelves.count()).toBeGreaterThan(0);
+  for (const shelf of await shelves.all()) {
+    const count = await shelf.getByRole("listitem").count();
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBeLessThanOrEqual(4);
+  }
+
+  const row = shelves.first().getByRole("list");
+  const items = row.getByRole("listitem");
+  const hidden = () => row.evaluate((el) => el.scrollWidth - el.clientWidth);
+  if ((await items.count()) > 2) expect(await hidden()).toBeGreaterThan(0);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect(await hidden()).toBeLessThanOrEqual(0);
+  const tops = await items.evaluateAll((all) =>
+    all.map((el) => el.getBoundingClientRect().top),
+  );
+  expect(new Set(tops).size).toBe(1);
+});
+
+test("See all opens the category", async ({ page }) => {
+  await page.goto("/");
+  const shelf = page.locator("main section").first();
+  const name = await shelf.getByRole("heading").innerText();
+  await shelf.getByRole("link", { name: `See all ${name}` }).click();
+  await expect(page).toHaveURL(/\/c\/[a-z-]+$/);
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 });
 
 test("a wrong address shows the shop's own page", async ({ page }) => {

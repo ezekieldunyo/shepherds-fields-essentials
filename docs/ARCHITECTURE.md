@@ -18,8 +18,10 @@ prisma/
   seed.ts
 src/
   app/
+    (home)/
+      page.tsx                    # home: a shelf per category, newest 4 products
+      layout.tsx                  # home's own header, footer and fonts
     (shop)/
-      page.tsx                    # home: categories, new arrivals, on sale
       shop/page.tsx               # all products + filters
       c/[slug]/page.tsx           # category listing + filters
       p/[slug]/page.tsx           # product page

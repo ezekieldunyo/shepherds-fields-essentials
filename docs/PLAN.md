@@ -205,3 +205,4 @@ _Add a dated one-line note here whenever the build departs from this plan._
 - 2026-12-23 — Added pages that weren't in the plan: `/shop` (all products) and `/about` (contact, with opening hours still to come), plus `/privacy` from Phase 9.
 - 2026-12-23 — Link previews show the photo, name and price. Cloudinary draws the text (`src/lib/share-image.ts`), so a new price makes a new picture address.
 - 2026-12-23 — First Playwright tests (`tests/e2e/shop-pages.spec.ts`): follow every shop link and check that no page scrolls sideways at 360 px. They only read pages.
+- 2026-12-25 — New home page: one shelf per category with its newest 4 products. It replaces the banner, category tiles, "New arrivals" and "On sale" sections from Phase 2, and has its own header, footer and fonts in `src/app/(home)`.

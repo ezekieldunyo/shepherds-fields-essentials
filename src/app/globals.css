@@ -16,8 +16,16 @@
   --color-cta: #ff9d14;
   --color-cta-light: #ffb54d;
   --color-cta-dark: #c2410c;
+  --color-ink: #2b0b3d;
 
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Home page fonts, loaded in src/app/(home)/layout.tsx. "inline" because the
+   variables only exist inside that layout, not on <html>. */
+@theme inline {
+  --font-display: var(--font-bodoni), "Bodoni MT", Didot, serif;
+  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
