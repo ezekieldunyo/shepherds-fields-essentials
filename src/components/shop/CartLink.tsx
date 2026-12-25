@@ -1,31 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { brandButton } from "@/components/ui/styles";
 import { countItems } from "@/lib/cart";
 import { useCart } from "@/lib/cart-store";
 import { CartIcon } from "./icons";
 
-/** Number of items, or null until the saved cart has been read. */
-function useCartCount() {
-  const lines = useCart();
-  const count = lines && countItems(lines);
-  const label =
-    count === null
-      ? "Cart"
-      : `Cart, ${count} ${count === 1 ? "item" : "items"}`;
-  return { count, label };
-}
+const tones = {
+  /** On the purple header. */
+  light: "hover:bg-white/10 focus-visible:outline-white",
+  /** On the home page's pink background. */
+  brand: "text-brand hover:bg-white focus-visible:outline-brand",
+};
 
 /** Header cart icon with the number of items. */
-export function CartLink() {
-  const { count, label } = useCartCount();
+export function CartLink({ tone = "light" }: { tone?: keyof typeof tones }) {
+  const lines = useCart();
+  const count = lines && countItems(lines);
 
   return (
     <Link
       href="/cart"
-      aria-label={label}
-      className="relative flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+      aria-label={
+        count === null
+          ? "Cart"
+          : `Cart, ${count} ${count === 1 ? "item" : "items"}`
+      }
+      className={`relative flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 ${tones[tone]}`}
     >
       <CartIcon className="size-6" />
       {count !== null && (
@@ -36,17 +36,6 @@ export function CartLink() {
           {count}
         </span>
       )}
-    </Link>
-  );
-}
-
-/** The home page's cart button, e.g. "Cart (2)". */
-export function CartButton() {
-  const { count, label } = useCartCount();
-
-  return (
-    <Link href="/cart" aria-label={label} className={`${brandButton} shrink-0`}>
-      Cart{count !== null && ` (${count})`}
     </Link>
   );
 }

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { focus } from "@/components/ui/styles";
 import { site } from "@/lib/site";
-import { CartButton } from "./CartLink";
+import { CartLink } from "./CartLink";
 import { SearchIcon } from "./icons";
 
 export function HomeHeader() {
@@ -26,7 +26,7 @@ export function HomeHeader() {
       >
         <SearchIcon className="size-6" />
       </Link>
-      <CartButton />
+      <CartLink tone="brand" />
     </header>
   );
 }
