@@ -2,7 +2,7 @@
 
 Demo product photos. All are from Unsplash, checked on 23 December 2026: each photo's page said "Free to use under the Unsplash License". That licence allows free commercial use without asking; credit isn't required but is given here. Every photo was cropped to a square and made smaller.
 
-The `sunset-court-sneakers` photo was replaced on 25 December 2026, with the same licence check. Its plain background was extended at the top to make it square.
+The `sunset-court-sneakers` photo was replaced on 25 December 2026, with the same licence check. Its plain background was extended on all sides, so the whole shoe fits the arch in the home page banner.
 
 These are stand-ins for the demo. Replace them with the shop's own photos before launch.
 
