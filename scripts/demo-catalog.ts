@@ -266,7 +266,7 @@ export const products: DemoProduct[] = [
     category: "sneakers",
     gender: "Unisex",
     description:
-      "White and tan low-tops with an orange heel. A cushioned sole for long days.",
+      "Grey canvas low-tops with a red and white heel. A cushioned sole for long days.",
     isNew: true,
     variants: sizes(38, [3, 4, 5, 6, 5, 4, 2, 0], "420"),
   },

@@ -2,6 +2,8 @@
 
 Demo product photos. All are from Unsplash, checked on 23 December 2026: each photo's page said "Free to use under the Unsplash License". That licence allows free commercial use without asking; credit isn't required but is given here. Every photo was cropped to a square and made smaller.
 
+The `sunset-court-sneakers` photo was replaced on 25 December 2026, with the same licence check. Its plain background was extended at the top to make it square.
+
 These are stand-ins for the demo. Replace them with the shop's own photos before launch.
 
 | File                                   | Photographer                                                 | Source                                                                                                 | Licence                                          |
@@ -30,8 +32,7 @@ These are stand-ins for the demo. Replace them with the shop's own photos before
 | `dusk-buckle-satchel/1.jpg`            | [mostafa mahmoudi](https://unsplash.com/@mostafa_mahmoudi24) | https://unsplash.com/photos/grey-leather-satchel-with-gold-buckles-J4DnKxz_3sA                         | [Unsplash License](https://unsplash.com/license) |
 | `weekend-barrel-bag/1.jpg`             | [Mobina Ghazazani](https://unsplash.com/@mobinaghzz)         | https://unsplash.com/photos/a-black-leather-bag-on-a-yellow-background-lnbuoKz2GlM                     | [Unsplash License](https://unsplash.com/license) |
 | `rose-croc-clutch/1.jpg`               | [engin akyurt](https://unsplash.com/@enginakyurt)            | https://unsplash.com/photos/person-holding-pink-crocodile-clutch-zzPxImvRO_0                           | [Unsplash License](https://unsplash.com/license) |
-| `sunset-court-sneakers/1.jpg`          | [Mojtaba Fahiminia](https://unsplash.com/@fahiminia)         | https://unsplash.com/photos/a-pair-of-shoes-sitting-on-top-of-a-rock-q7lul0zB0Lg                       | [Unsplash License](https://unsplash.com/license) |
-| `sunset-court-sneakers/2.jpg`          | [Mojtaba Fahiminia](https://unsplash.com/@fahiminia)         | https://unsplash.com/photos/a-pair-of-shoes-sitting-on-top-of-a-pile-of-rocks-CQzCMx_wvk4              | [Unsplash License](https://unsplash.com/license) |
+| `sunset-court-sneakers/1.jpg`          | [Lal MAHAMMAD](https://unsplash.com/@lmahammad)              | https://unsplash.com/photos/a-gray-and-red-sneaker-with-a-white-sole-TO0qN__Zuuk                       | [Unsplash License](https://unsplash.com/license) |
 | `gum-sole-classic-sneakers/1.jpg`      | [SJ](https://unsplash.com/@uxsj_ph)                          | https://unsplash.com/photos/a-pair-of-white-sneakers-sitting-on-top-of-a-green-box-EgN1AQ37AuU         | [Unsplash License](https://unsplash.com/license) |
 | `snow-white-lace-up-sneakers/1.jpg`    | [Ervan M Wirawan](https://unsplash.com/@ervan_me)            | https://unsplash.com/photos/a-pair-of-white-shoes-sitting-on-top-of-a-black-bag-aC8CeQy5S-I            | [Unsplash License](https://unsplash.com/license) |
 | `woven-tan-sneakers/1.jpg`             | [Ervan M Wirawan](https://unsplash.com/@ervan_me)            | https://unsplash.com/photos/a-person-holding-a-shoe-MgzDfwLXFbU                                        | [Unsplash License](https://unsplash.com/license) |
