@@ -75,6 +75,12 @@ Add any missing scripts to `package.json` during Phase 0.
 - WhatsApp (orders): +233 53 552 2126
 - Call/WhatsApp: +233 20 655 8271, +233 24 014 6205
 
+## Demo
+
+- Live demo: https://shepherds-fields-essentials.vercel.app/
+- After any change to the demo (products, photos, orders or pages), check the live site too, not only localhost. Catalog pages are cached for a few minutes, so reload if the old version still shows.
+- How to load the demo data: `README.md` → "Demo shop".
+
 ## Docs
 
 - `docs/REQUIREMENTS.md` — functional and non-functional requirements with IDs (C-xx, A-xx, NF-xx)
